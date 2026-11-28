@@ -10,6 +10,7 @@ module.exports = {
       colors: {
         // Paleta obrigatória do Guaiamu
         "guaiamu-blue": "#0969DA",
+        "guaiamu-blue-hover": "#0756B5",
         "deep-navy": "#101F59",
         "ocean-blue": "#48C8F5",
         "warm-sand": "#FFF8E8",
@@ -30,6 +31,7 @@ module.exports = {
           muted: "#5C6B7A",
           line: "#DCE9EF",
           sand: "#FFF8E8",
+          "sand-deep": "#F5EBD4",
           teal: "#00636E",
         },
 
@@ -53,8 +55,9 @@ module.exports = {
         "on-secondary-container": "#075E4F",
       },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["DM Sans", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["Plus Jakarta Sans", "Inter", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       fontSize: {
         "headline-hero": ["2.25rem", { lineHeight: "2.625rem", letterSpacing: "-0.02em" }],

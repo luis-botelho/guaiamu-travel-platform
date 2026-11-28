@@ -1,3 +1,15 @@
+export type MascotPose =
+  | "welcome"
+  | "explorer"
+  | "navigator"
+  | "traveler"
+  | "celebrating"
+  | "searching"
+  | "confused"
+  | "relaxing"
+  | "safety"
+  | "local_guide";
+
 export type Category =
   | "lanchas"
   | "praias"

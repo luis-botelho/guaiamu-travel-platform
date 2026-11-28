@@ -9,6 +9,8 @@ out
 *.log
 
 # Referências locais e material de trabalho — não publicar
+studio/
+v0/
 assets-manifest.json
 bloco.txt
 guaiamu_schema.sql

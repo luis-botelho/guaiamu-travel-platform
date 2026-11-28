@@ -26,6 +26,7 @@ import {
   Wind,
 } from "lucide-react";
 import { IMG, ITINERARY, PLACES } from "@/lib/data";
+import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { useApp } from "@/app/providers";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
@@ -200,8 +201,7 @@ export default function ItineraryPage() {
       {/* Mascote companheiro de viagem */}
       <section className="flex items-center gap-3 rounded-card bg-warm-sand p-3 ring-1 ring-coral/15">
         <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white/70">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={IMG.mascotExplorer} alt="Mascote Guaiamu explorador" className="h-full w-full object-cover" />
+          <GuaiamuMascot pose="explorer" size={64} label="Mascote Guaiamu explorador" />
         </div>
         <div className="min-w-0 flex-1">
           <span className="font-display text-label-sm font-bold uppercase tracking-wide text-coral">Dica do Guaiamu</span>
