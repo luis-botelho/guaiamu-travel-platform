@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Anchor, BookOpen, Compass, Luggage, Map, MessageCircle, ShieldCheck, Sparkles, User } from "lucide-react";
+import { Anchor, BookOpen, Compass, Luggage, Map, MessageCircle, Package, PenLine, ShieldCheck, Sparkles, User } from "lucide-react";
 import { IMG } from "@/lib/data";
 import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,8 @@ const NAV = [
   { href: "/map", label: "Mapa", icon: Map },
   { href: "/itinerary", label: "Roteiro", icon: Luggage },
   { href: "/feed", label: "Feed", icon: BookOpen },
+  { href: "/community", label: "Comunidade", icon: PenLine },
+  { href: "/packages", label: "Pacotes", icon: Package },
   { href: "/messages", label: "Mensagens", icon: MessageCircle },
   { href: "/profile", label: "Perfil", icon: User },
 ] as const;

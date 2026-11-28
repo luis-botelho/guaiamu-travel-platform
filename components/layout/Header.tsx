@@ -31,14 +31,18 @@ export function Header() {
   const [alertsOpen, setAlertsOpen] = React.useState(false);
   const [region, setRegion] = React.useState(REGIONS[0].label);
 
-  const isStack = /^\/(experience|guide|business)\//.test(pathname);
+  const isStack = /^\/(experience|guide|business|post)\//.test(pathname);
   const stackTitle = pathname.startsWith("/experience/")
     ? "Detalhes da experiência"
     : pathname.startsWith("/guide/")
       ? "Perfil do guia"
-      : pathname.includes("claim")
-        ? "Verificação de negócio"
-        : "Painel do operador";
+      : pathname.startsWith("/post/")
+        ? "História da comunidade"
+        : pathname.includes("claim")
+          ? "Verificação de negócio"
+          : pathname.startsWith("/business/")
+            ? "Perfil do estabelecimento"
+            : "Painel do operador";
 
   return (
     <>

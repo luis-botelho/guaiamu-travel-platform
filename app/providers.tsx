@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CheckCircle2, X } from "lucide-react";
 import { DEFAULT_FILTERS } from "@/lib/data";
-import type { NauticalFilters } from "@/lib/types";
+import type { CommunityPost, NauticalFilters, Review, ServicePackage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type AppContextValue = {
@@ -15,6 +15,20 @@ type AppContextValue = {
   filters: NauticalFilters;
   setFilters: React.Dispatch<React.SetStateAction<NauticalFilters>>;
   resetFilters: () => void;
+  likedPosts: string[];
+  toggleLikePost: (id: string) => void;
+  following: string[];
+  toggleFollow: (id: string) => void;
+  cart: string[];
+  addToCart: (id: string) => void;
+  myPosts: CommunityPost[];
+  publishPost: (post: CommunityPost) => void;
+  myReviews: Review[];
+  addReview: (review: Review) => void;
+  myPackages: ServicePackage[];
+  publishPackage: (pkg: ServicePackage) => void;
+  mapLayer: "ilustrado" | "google";
+  setMapLayer: (layer: "ilustrado" | "google") => void;
   showToast: (message: string) => void;
 };
 
@@ -24,6 +38,13 @@ const STORAGE = {
   saved: "guaiamu.saved",
   trip: "guaiamu.trip",
   filters: "guaiamu.filters",
+  likedPosts: "guaiamu.likedPosts",
+  following: "guaiamu.following",
+  cart: "guaiamu.cart",
+  myPosts: "guaiamu.myPosts",
+  myReviews: "guaiamu.myReviews",
+  myPackages: "guaiamu.myPackages",
+  mapLayer: "guaiamu.mapLayer",
 } as const;
 
 function readArray(key: string): string[] {
@@ -36,16 +57,41 @@ function readArray(key: string): string[] {
   }
 }
 
+function readItems<T>(key: string): T[] {
+  try {
+    const value = localStorage.getItem(key);
+    const parsed = value ? JSON.parse(value) : [];
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const [saved, setSaved] = React.useState<string[]>([]);
   const [trip, setTrip] = React.useState<string[]>([]);
   const [filters, setFilters] = React.useState<NauticalFilters>(DEFAULT_FILTERS);
+  const [likedPosts, setLikedPosts] = React.useState<string[]>([]);
+  const [following, setFollowing] = React.useState<string[]>([]);
+  const [cart, setCart] = React.useState<string[]>([]);
+  const [myPosts, setMyPosts] = React.useState<CommunityPost[]>([]);
+  const [myReviews, setMyReviews] = React.useState<Review[]>([]);
+  const [myPackages, setMyPackages] = React.useState<ServicePackage[]>([]);
+  const [mapLayer, setMapLayerState] = React.useState<"ilustrado" | "google">("ilustrado");
   const [toast, setToast] = React.useState<string | null>(null);
   const toastTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
     setSaved(readArray(STORAGE.saved));
     setTrip(readArray(STORAGE.trip));
+    setLikedPosts(readArray(STORAGE.likedPosts));
+    setFollowing(readArray(STORAGE.following));
+    setCart(readArray(STORAGE.cart));
+    setMyPosts(readItems<CommunityPost>(STORAGE.myPosts));
+    setMyReviews(readItems<Review>(STORAGE.myReviews));
+    setMyPackages(readItems<ServicePackage>(STORAGE.myPackages));
+    const layer = localStorage.getItem(STORAGE.mapLayer);
+    if (layer === "ilustrado" || layer === "google") setMapLayerState(layer);
     try {
       const value = localStorage.getItem(STORAGE.filters);
       if (value) setFilters({ ...DEFAULT_FILTERS, ...JSON.parse(value) });
@@ -65,6 +111,14 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     localStorage.setItem(STORAGE.filters, JSON.stringify(filters));
   }, [filters]);
+
+  React.useEffect(() => localStorage.setItem(STORAGE.likedPosts, JSON.stringify(likedPosts)), [likedPosts]);
+  React.useEffect(() => localStorage.setItem(STORAGE.following, JSON.stringify(following)), [following]);
+  React.useEffect(() => localStorage.setItem(STORAGE.cart, JSON.stringify(cart)), [cart]);
+  React.useEffect(() => localStorage.setItem(STORAGE.myPosts, JSON.stringify(myPosts)), [myPosts]);
+  React.useEffect(() => localStorage.setItem(STORAGE.myReviews, JSON.stringify(myReviews)), [myReviews]);
+  React.useEffect(() => localStorage.setItem(STORAGE.myPackages, JSON.stringify(myPackages)), [myPackages]);
+  React.useEffect(() => localStorage.setItem(STORAGE.mapLayer, mapLayer), [mapLayer]);
 
   const showToast = React.useCallback((message: string) => {
     setToast(message);
@@ -91,9 +145,47 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       filters,
       setFilters,
       resetFilters: () => setFilters(DEFAULT_FILTERS),
+      likedPosts,
+      toggleLikePost: (id) => {
+        setLikedPosts((current) => {
+          const exists = current.includes(id);
+          showToast(exists ? "Curtida removida." : "Você curtiu esta história. Obrigado por dividir!");
+          return exists ? current.filter((item) => item !== id) : [...current, id];
+        });
+      },
+      following,
+      toggleFollow: (id) => {
+        setFollowing((current) => {
+          const exists = current.includes(id);
+          showToast(exists ? "Você deixou de seguir." : "Agora você segue este criador.");
+          return exists ? current.filter((item) => item !== id) : [...current, id];
+        });
+      },
+      cart,
+      addToCart: (id) => {
+        setCart((current) => (current.includes(id) ? current : [...current, id]));
+        showToast("Pacote adicionado à sua sacola de viagem.");
+      },
+      myPosts,
+      publishPost: (post) => {
+        setMyPosts((current) => [post, ...current]);
+        showToast("Sua publicação entrou na comunidade e no mapa!");
+      },
+      myReviews,
+      addReview: (review) => {
+        setMyReviews((current) => [review, ...current]);
+        showToast("Avaliação publicada. Obrigado por ajudar a comunidade!");
+      },
+      myPackages,
+      publishPackage: (pkg) => {
+        setMyPackages((current) => [pkg, ...current]);
+        showToast("Pacote publicado no seu portfólio e no mapa!");
+      },
+      mapLayer,
+      setMapLayer: setMapLayerState,
       showToast,
     }),
-    [saved, trip, filters, showToast],
+    [saved, trip, filters, likedPosts, following, cart, myPosts, myReviews, myPackages, mapLayer, showToast],
   );
 
   return (

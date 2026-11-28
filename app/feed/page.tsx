@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import {
   Anchor,
+  ArrowRight,
   BadgeCheck,
   Bookmark,
   Camera,
@@ -17,7 +18,8 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import { IMG, SOCIAL_POSTS, getExperience } from "@/lib/data";
+import { IMG, POSTS, SOCIAL_POSTS, getExperience } from "@/lib/data";
+import { PostCard as BlogPostCard } from "@/components/community/PostCard";
 import type { MascotPose, SocialPost } from "@/lib/types";
 import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { useApp } from "@/app/providers";
@@ -330,7 +332,7 @@ function PostCard({ post }: { post: SocialPost }) {
 
       {isLopes ? (
         <div className="flex items-center justify-between gap-2 border-b border-coastal-line bg-coastal-mist px-4 py-2.5">
-          <Link href="/map" className="inline-flex items-center gap-1.5 font-display text-label-md font-bold text-guaiamu-blue">
+          <Link href="/map#lopes-mendes" className="inline-flex items-center gap-1.5 font-display text-label-md font-bold text-guaiamu-blue">
             <MapPin className="h-4 w-4" />
             Ver no mapa
           </Link>
@@ -348,7 +350,7 @@ function PostCard({ post }: { post: SocialPost }) {
 
       {isFood ? (
         <div className="flex items-center justify-between gap-2 border-b border-coastal-line bg-coastal-mist px-4 py-2.5">
-          <Link href="/map" className="inline-flex items-center gap-1.5 font-display text-label-md font-bold text-guaiamu-blue">
+          <Link href="/map#rest-canto-caiçara" className="inline-flex items-center gap-1.5 font-display text-label-md font-bold text-guaiamu-blue">
             <MapPin className="h-4 w-4" />
             Como chegar de barco
           </Link>
@@ -395,7 +397,22 @@ export default function FeedPage() {
         </div>
       </section>
 
-      <div className="flex flex-col gap-4 px-4 pt-4">
+      <section className="px-4 pt-4">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <span className="guaiamu-kicker">Cadernos da comunidade</span>
+            <h2 className="mt-0.5 font-display text-label-lg font-bold text-deep-navy">Histórias que viram roteiro</h2>
+          </div>
+          <Link href="/community" className="inline-flex items-center gap-1 font-display text-label-sm font-bold text-guaiamu-blue">
+            Todas <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="mt-3 flex flex-col gap-3">
+          {POSTS.slice(0, 2).map((post) => <BlogPostCard key={post.id} post={post} />)}
+        </div>
+      </section>
+
+      <div className="flex flex-col gap-4 px-4 pt-6">
         {SOCIAL_POSTS.map((post) =>
           post.id === "post-dica" ? (
             <MascotTipPost key={post.id} post={post} />

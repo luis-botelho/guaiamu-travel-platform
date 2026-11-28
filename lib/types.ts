@@ -133,3 +133,132 @@ export type ItineraryEntry = {
   icon: "coffee" | "boat" | "anchor" | "utensils" | "sun" | "moon";
   place?: string;
 };
+
+/** ---- Camada de comunidade, portfólio e mapa vivo ---- */
+
+export type CreatorKind = "guia" | "restaurante" | "pousada" | "comercio" | "operador";
+
+export type Creator = {
+  id: string;
+  kind: CreatorKind;
+  name: string;
+  handle: string;
+  tagline: string;
+  bio: string;
+  avatar: string;
+  cover: string;
+  location: string;
+  coordinates: [number, number];
+  rating: number;
+  reviews: number;
+  verified: boolean;
+  badges: string[];
+  placeId?: string;
+  guideId?: string;
+  whatsapp?: string;
+  category?: Category;
+};
+
+export type PostCategory =
+  | "roteiro"
+  | "dica"
+  | "historia"
+  | "gastronomia"
+  | "nautica"
+  | "curiosidade";
+
+export type MapStickerId =
+  | "guaiamu"
+  | "gaivota"
+  | "tartaruga"
+  | "barco"
+  | "restaurante"
+  | "guia"
+  | "tesouro"
+  | "recife"
+  | "lua";
+
+export type CommunityPost = {
+  id: string;
+  title: string;
+  subtitle: string;
+  excerpt: string;
+  body: string[];
+  category: PostCategory;
+  authorId: string;
+  authorName: string;
+  authorAvatar: string;
+  authorKind: CreatorKind;
+  publishedAt: string;
+  readMinutes: number;
+  cover: string;
+  coordinates: [number, number];
+  sticker: MapStickerId;
+  placeName: string;
+  placeId?: string;
+  tags: string[];
+  likes: number;
+  comments: number;
+  linkedGuideId?: string;
+  linkedExperienceId?: string;
+  linkedCreatorId?: string;
+};
+
+export type ServicePackage = {
+  id: string;
+  creatorId: string;
+  title: string;
+  summary: string;
+  price: number;
+  duration: string;
+  groupSize: string;
+  includes: string[];
+  highlights: string[];
+  image: string;
+  coordinates: [number, number];
+  rating: number;
+  reviews: number;
+  badge?: string;
+};
+
+export type ReviewCriterion =
+  | "pontualidade"
+  | "seguranca"
+  | "comunicacao"
+  | "experiencia"
+  | "atendimento"
+  | "localizacao";
+
+export type Review = {
+  id: string;
+  targetId: string;
+  targetType: "guia" | "pacote" | "estabelecimento" | "experiencia";
+  author: string;
+  avatar: string;
+  rating: number;
+  criteria: Partial<Record<ReviewCriterion, number>>;
+  text: string;
+  date: string;
+  helpful: number;
+  verifiedPurchase?: boolean;
+  response?: { text: string; date: string };
+};
+
+export type MapSticker = {
+  id: string;
+  sticker: MapStickerId;
+  label: string;
+  description: string;
+  coordinates: [number, number];
+  targetId: string;
+  targetType: "guia" | "estabelecimento" | "experiencia" | "post";
+  placeId?: string;
+};
+
+export type Achievement = {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  earnedBy: string[];
+};

@@ -17,7 +17,8 @@ import {
   Star,
   Users,
 } from "lucide-react";
-import { EXPERIENCES, GUIDES, getExperience, getGuide } from "@/lib/data";
+import { CREATORS, EXPERIENCES, GUIDES, PACKAGES, POSTS, getExperience, getGuide } from "@/lib/data";
+import { PostCard as BlogPostCard } from "@/components/community/PostCard";
 import { cn, formatBRL, formatNumber } from "@/lib/utils";
 
 type Tab = "experiencias" | "fotos" | "dicas" | "avaliacoes";
@@ -89,6 +90,9 @@ export default function GuidePage({
     ...EXPERIENCES.filter((experience) => experience.guideId === guide.id),
   ].filter((experience, index, all) => all.findIndex((item) => item.id === experience.id) === index);
   const gallery = experiences.flatMap((experience) => experience.gallery).filter((_, index) => index < 8);
+  const guidePosts = POSTS.filter((post) => post.linkedGuideId === guide.id);
+  const creatorId = CREATORS.find((item) => item.guideId === guide.id)?.id;
+  const guidePackages = PACKAGES.filter((pkg) => pkg.creatorId === guide.id || pkg.creatorId === creatorId);
 
   return (
     <div className="animate-fade-up pb-6">
@@ -322,6 +326,38 @@ export default function GuidePage({
               <ShieldCheck className="h-4 w-4 shrink-0 text-mangrove-green" />
               Dicas revisadas pelo próprio guia e validadas pela comunidade caiçara local.
             </div>
+
+            {guidePosts.length > 0 ? (
+              <section className="pt-3">
+                <div className="flex items-end justify-between gap-3">
+                  <div>
+                    <span className="guaiamu-kicker">Caderno de bordo</span>
+                    <h3 className="mt-0.5 font-display text-label-lg font-bold text-deep-navy">Histórias de {guide.name.split(" ")[0]}</h3>
+                  </div>
+                  <Link href="/community" className="inline-flex items-center gap-1 font-display text-label-sm font-bold text-guaiamu-blue">
+                    Comunidade <ChevronRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+                <div className="mt-3 grid gap-3 md:grid-cols-2">
+                  {guidePosts.map((post) => <BlogPostCard key={post.id} post={post} />)}
+                </div>
+              </section>
+            ) : null}
+
+            {guidePackages.length > 0 ? (
+              <Link
+                href="/packages"
+                className="flex items-center justify-between gap-3 rounded-2xl bg-primary-soft p-4 text-deep-navy transition hover:bg-[#dbe8ff]"
+              >
+                <span>
+                  <span className="guaiamu-kicker">Portfólio do guia</span>
+                  <span className="mt-1 block font-display text-label-lg font-bold">
+                    {guidePackages.length} pacote(s) reservável(is)
+                  </span>
+                </span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-guaiamu-blue" />
+              </Link>
+            ) : null}
           </div>
         ) : null}
 
