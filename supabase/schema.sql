@@ -221,6 +221,197 @@ drop policy if exists itineraries_own on itineraries;
 create policy itineraries_own on itineraries for all
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- =====================================================================
+-- COMUNIDADE, PORTFÓLIO, AVALIAÇÕES E MAPA DE FIGURINHAS
+-- =====================================================================
+
+create table if not exists creators (
+  id           text primary key,
+  kind         text not null check (kind in ('guia', 'restaurante', 'pousada', 'comercio')),
+  name         text not null,
+  handle       text,
+  tagline      text,
+  bio          text,
+  avatar_url   text,
+  cover_url    text,
+  location     text,
+  lat          double precision,
+  lng          double precision,
+  rating       numeric(3,2) not null default 0,
+  reviews_count int not null default 0,
+  verified     boolean not null default false,
+  badges       text[] not null default '{}',
+  guide_id     text,
+  place_id     text,
+  category     text,
+  whatsapp     text,
+  owner_id     text,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+drop trigger if exists trg_creators_updated on creators;
+create trigger trg_creators_updated
+  before update on creators for each row execute function set_updated_at();
+
+create table if not exists community_posts (
+  id                 text primary key,
+  title              text not null,
+  subtitle           text,
+  excerpt            text,
+  body               text[] not null default '{}',
+  category           text not null default 'dica',
+  author_id          text not null,
+  author_name        text,
+  author_avatar      text,
+  author_kind        text,
+  published_at       date not null default current_date,
+  read_minutes       int not null default 2,
+  cover              text,
+  lat                double precision,
+  lng                double precision,
+  sticker            text,
+  place_name         text,
+  tags               text[] not null default '{}',
+  likes              int not null default 0,
+  comments           int not null default 0,
+  linked_guide_id    text,
+  linked_experience_id text,
+  linked_creator_id  text,
+  linked_package_id  text,
+  created_at         timestamptz not null default now(),
+  updated_at         timestamptz not null default now()
+);
+
+drop trigger if exists trg_community_posts_updated on community_posts;
+create trigger trg_community_posts_updated
+  before update on community_posts for each row execute function set_updated_at();
+
+create table if not exists service_packages (
+  id          text primary key,
+  creator_id  text not null references creators(id) on delete cascade,
+  title       text not null,
+  summary     text,
+  price       numeric(10,2) not null check (price >= 0),
+  duration    text,
+  group_size  text,
+  includes    text[] not null default '{}',
+  highlights  text[] not null default '{}',
+  image       text,
+  lat         double precision,
+  lng         double precision,
+  rating      numeric(3,2) not null default 0,
+  reviews     int not null default 0,
+  badge       text,
+  active      boolean not null default true,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+drop trigger if exists trg_service_packages_updated on service_packages;
+create trigger trg_service_packages_updated
+  before update on service_packages for each row execute function set_updated_at();
+
+create table if not exists reviews (
+  id                 text primary key,
+  target_id          text not null,
+  target_type        text not null check (target_type in ('guia', 'estabelecimento', 'pacote', 'experiencia')),
+  author_id          text,
+  author             text not null,
+  avatar             text,
+  rating             int not null check (rating between 1 and 5),
+  criteria           jsonb not null default '{}'::jsonb,
+  text               text not null,
+  date               date not null default current_date,
+  helpful            int not null default 0,
+  verified_purchase  boolean not null default false,
+  response           jsonb,
+  created_at         timestamptz not null default now()
+);
+
+create table if not exists map_stickers (
+  id          text primary key,
+  sticker     text not null,
+  label       text not null,
+  description text,
+  lat         double precision not null,
+  lng         double precision not null,
+  target_id   text,
+  target_type text,
+  active      boolean not null default true
+);
+
+create table if not exists achievements (
+  id          text primary key,
+  title       text not null,
+  description text,
+  icon        text,
+  earned_by   text[] not null default '{}'
+);
+
+create table if not exists post_likes (
+  post_id  text not null references community_posts(id) on delete cascade,
+  user_id  text not null,
+  created_at timestamptz not null default now(),
+  primary key (post_id, user_id)
+);
+
+-- Habilita RLS nas novas tabelas
+alter table creators         enable row level security;
+alter table community_posts  enable row level security;
+alter table service_packages enable row level security;
+alter table reviews          enable row level security;
+alter table map_stickers     enable row level security;
+alter table achievements     enable row level security;
+alter table post_likes       enable row level security;
+
+-- Leitura pública (o conteúdo é o que gera confiança)
+drop policy if exists creators_read on creators;
+create policy creators_read on creators for select using (true);
+drop policy if exists community_posts_read on community_posts;
+create policy community_posts_read on community_posts for select using (true);
+drop policy if exists service_packages_read on service_packages;
+create policy service_packages_read on service_packages for select using (active);
+drop policy if exists reviews_read on reviews;
+create policy reviews_read on reviews for select using (true);
+drop policy if exists map_stickers_read on map_stickers;
+create policy map_stickers_read on map_stickers for select using (active);
+drop policy if exists achievements_read on achievements;
+create policy achievements_read on achievements for select using (true);
+
+-- Escrita apenas pelo próprio autor (demo usa texto do perfil local)
+drop policy if exists creators_manage_own on creators;
+create policy creators_manage_own on creators for all
+  using (owner_id = auth.uid()::text) with check (owner_id = auth.uid()::text);
+
+drop policy if exists community_posts_manage_own on community_posts;
+create policy community_posts_manage_own on community_posts for all
+  using (author_id = auth.uid()::text) with check (author_id = auth.uid()::text);
+
+drop policy if exists service_packages_manage_own on service_packages;
+create policy service_packages_manage_own on service_packages for all
+  using (exists (select 1 from creators c where c.id = creator_id and c.owner_id = auth.uid()::text))
+  with check (exists (select 1 from creators c where c.id = creator_id and c.owner_id = auth.uid()::text));
+
+drop policy if exists reviews_insert_own on reviews;
+create policy reviews_insert_own on reviews for insert
+  with check (author_id is null or author_id = auth.uid()::text);
+drop policy if exists reviews_update_own on reviews;
+create policy reviews_update_own on reviews for update
+  using (author_id = auth.uid()::text) with check (author_id = auth.uid()::text);
+
+drop policy if exists map_stickers_manage_authenticated on map_stickers;
+create policy map_stickers_manage_authenticated on map_stickers for all
+  using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+
+drop policy if exists achievements_manage_authenticated on achievements;
+create policy achievements_manage_authenticated on achievements for all
+  using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+
+drop policy if exists post_likes_own on post_likes;
+create policy post_likes_own on post_likes for all
+  using (user_id = auth.uid()::text) with check (user_id = auth.uid()::text);
+
 -- ---------- CONSULTAS ÚTEIS ----------
 -- Experiências próximas (raio de 20 km) usando PostGIS:
 -- select id, title,

@@ -186,23 +186,6 @@ export const GuaiamuMascot: React.FC<GuaiamuMascotProps> = ({
         </g>
       )}
 
-      {/* Mouthpieces / Cheeks (signature geometric rounded crab mouth) */}
-      <g>
-        <path
-          d={
-            isConfused
-              ? 'M97 109C97 103 108 103 110 107C112 103 123 105 123 111'
-              : 'M97 108C97 102 108 101 110 106C112 101 123 102 123 108C123 116 115 119 110 116C105 119 97 116 97 108Z'
-          }
-          fill={isConfused ? 'none' : '#0969DA'}
-          stroke="#101F59"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {!isConfused && <line x1="110" y1="106" x2="110" y2="116" stroke="#101F59" strokeWidth="3.5" />}
-      </g>
-
       {/* Traveler Straw/Explorer Cap */}
       {(isTraveler || isExplorer) && (
         <g>
@@ -247,25 +230,25 @@ export const GuaiamuMascot: React.FC<GuaiamuMascotProps> = ({
         className={isWelcome && animate ? 'animate-guaiamu-wave' : ''}
         transform={
           isCelebrating
-            ? 'translate(6, -14) rotate(8 160 80)'
+            ? 'translate(6, -10) rotate(6 165 90)'
             : isLocalGuide
-            ? 'translate(10, 4) rotate(14 160 80)'
+            ? 'translate(8, 2) rotate(10 160 80)'
             : isRelaxing
-            ? 'translate(2, 16) rotate(18 160 80)'
+            ? 'translate(6, 10) rotate(12 160 80)'
             : ''
         }
       >
         {/* Arm segments */}
         <path
-          d="M126 112L144 102L152 92"
+          d="M136 116L150 104L156 92"
           stroke="#101F59"
-          strokeWidth="12"
+          strokeWidth="10"
           strokeLinecap="round"
         />
         <path
-          d="M126 112L144 102L152 92"
+          d="M136 116L150 104L156 92"
           stroke="#0969DA"
-          strokeWidth="6"
+          strokeWidth="5"
           strokeLinecap="round"
         />
         {/* Pincer */}
@@ -289,6 +272,23 @@ export const GuaiamuMascot: React.FC<GuaiamuMascotProps> = ({
           strokeWidth="2.8"
           strokeLinecap="round"
         />
+      </g>
+
+      {/* Boca desenhada por último: nunca recebe a raiz da garra por cima */}
+      <g>
+        <path
+          d={
+            isConfused
+              ? 'M97 109C97 103 108 103 110 107C112 103 123 105 123 111'
+              : 'M97 108C97 102 108 101 110 106C112 101 123 102 123 108C123 116 115 119 110 116C105 119 97 116 97 108Z'
+          }
+          fill={isConfused ? 'none' : '#0969DA'}
+          stroke="#101F59"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {!isConfused && <line x1="110" y1="106" x2="110" y2="116" stroke="#101F59" strokeWidth="3.5" />}
       </g>
 
       {/* Pose-specific Props */}

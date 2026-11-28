@@ -166,3 +166,44 @@ body {
   padding: 0;
   box-shadow: 0 16px 36px -8px rgba(16, 31, 89, 0.24);
 }
+
+/* Google Maps: figurinhas em HTML no Advanced Marker */
+.guaiamu-google-marker {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-6px);
+}
+
+.guaiamu-google-marker-sticker {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #101f59;
+  border-radius: 9999px;
+  background: #fff8e8;
+  font-size: 1rem;
+  box-shadow: 0 6px 16px rgba(16, 31, 89, 0.2);
+}
+
+.guaiamu-google-marker-label {
+  border-radius: 9999px;
+  background: #ffffff;
+  padding: 0.2rem 0.5rem;
+  font-family: "Plus Jakarta Sans", Inter, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #101f59;
+  box-shadow: 0 6px 16px rgba(16, 31, 89, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guaiamu-google-marker {
+    transition: none;
+  }
+}

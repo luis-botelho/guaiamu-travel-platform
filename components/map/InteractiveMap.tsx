@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { Layers, LocateFixed, Minus, Plus } from "lucide-react";
+import { MapStickerIcon } from "@/components/map/MapStickerIcon";
+import type { MapStickerId } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export type MapItem = {
@@ -11,7 +13,12 @@ export type MapItem = {
   price?: number;
   coordinates: [number, number];
   image: string;
-  kind: "experiencia" | "lugar" | "travessia";
+  kind: "experiencia" | "lugar" | "travessia" | "post" | "guia" | "estabelecimento" | "pacote";
+  sticker?: MapStickerId;
+  href?: string;
+  placeId?: string;
+  creatorId?: string;
+  rating?: number;
 };
 
 const BOUNDS = { minLng: -44.79, maxLng: -44.24, minLat: -23.14, maxLat: -22.92 };
@@ -185,10 +192,10 @@ export function InteractiveMap({
                     active ? "scale-110" : "hover:scale-105",
                   )}
                 >
-                  <span className={cn("relative rounded-full px-2.5 py-1.5 font-display text-label-sm font-bold shadow-float", active ? "bg-guaiamu-blue text-white" : "bg-white text-deep-navy")}>
+                  <span className={cn("relative flex items-center gap-1.5 rounded-full px-2 py-1.5 font-display text-label-sm font-bold shadow-float", active ? "bg-guaiamu-blue text-white" : "bg-white text-deep-navy")}>
                     {active ? <span className="absolute inset-0 animate-ping rounded-full bg-guaiamu-blue/60" /> : null}
-                    <span className="relative flex items-center gap-1">
-                      <span className={cn("h-1.5 w-1.5 rounded-full", active ? "bg-ocean-blue" : "bg-coral")} />
+                    <span className="relative flex items-center gap-1.5">
+                      {item.sticker ? <MapStickerIcon sticker={item.sticker} size={26} label={`Figurinha ${item.title}`} /> : <span className={cn("h-1.5 w-1.5 rounded-full", active ? "bg-ocean-blue" : "bg-coral")} />}
                       {item.price ? `R$ ${item.price.toFixed(0).replace(".", ",")}` : item.title.split(" ").slice(0, 2).join(" ")}
                     </span>
                   </span>
