@@ -1,0 +1,19 @@
+{
+  "name": "GUAIAMU — O Companheiro de Viagem",
+  "short_name": "Guaiamu",
+  "description": "Descubra lugares, encontre pessoas locais e viva a viagem em Angra dos Reis e Ilha Grande.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F0FBFF",
+  "theme_color": "#0969DA",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/images/01-guaiamu-crab-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
