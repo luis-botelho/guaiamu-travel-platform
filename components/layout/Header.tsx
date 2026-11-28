@@ -3,8 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, ChevronDown, ChevronLeft, MapPin, Waves, Anchor, ShieldCheck, Sparkles } from "lucide-react";
+import { Anchor, Bell, ChevronDown, ChevronLeft, MapPin, MessageCircle, Search, ShieldCheck, Sparkles, Waves } from "lucide-react";
 import { Drawer } from "@/components/ui/Drawer";
+import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { IMG } from "@/lib/data";
 import { useApp } from "@/app/providers";
 import { cn } from "@/lib/utils";
@@ -42,7 +43,7 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-deep-navy/5 bg-white/85 pt-safe backdrop-blur-xl">
-        <div className="flex h-16 items-center gap-2.5 px-4">
+        <div className="flex h-16 items-center gap-2.5 px-4 md:px-8">
           {isStack ? (
             <button
               aria-label="Voltar"
@@ -65,7 +66,7 @@ export function Header() {
               <h1 className="truncate font-display text-label-lg font-bold text-deep-navy">{stackTitle}</h1>
             </div>
           ) : (
-            <button onClick={() => setRegionOpen(true)} className="min-w-0 flex-1 text-left">
+            <button onClick={() => setRegionOpen(true)} className="min-w-0 flex-1 text-left md:flex-none">
               <span className="block font-display text-[10px] font-extrabold uppercase tracking-[0.18em] text-guaiamu-blue">Guaiamu</span>
               <span className="flex items-center gap-1 truncate font-display text-label-lg font-bold text-deep-navy">
                 <span className="truncate">{region}</span>
@@ -74,7 +75,23 @@ export function Header() {
             </button>
           )}
 
+          <Link
+            href="/search"
+            className="hidden h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-coastal-line bg-coastal-mist/70 px-4 text-body-sm text-deep-navy/50 transition hover:border-guaiamu-blue/30 hover:bg-primary-soft md:flex"
+          >
+            <Search className="h-4 w-4 text-guaiamu-blue" />
+            Buscar praias, passeios e guias...
+          </Link>
+
           <div className="flex shrink-0 items-center gap-1.5">
+            <Link
+              href="/messages"
+              aria-label="Mensagens"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-deep-navy transition hover:bg-primary-soft"
+            >
+              <MessageCircle className="h-5 w-5" />
+              <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full border border-white bg-guaiamu-blue" />
+            </Link>
             <button
               aria-label="Notificações"
               onClick={() => setAlertsOpen(true)}
@@ -122,8 +139,7 @@ export function Header() {
 
       <Drawer open={alertsOpen} onClose={() => setAlertsOpen(false)} title="Avisos do Guaiamu">
         <div className="mb-4 flex items-center gap-3 rounded-2xl bg-warm-sand p-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={IMG.mascot} alt="Guaiamu" className="h-12 w-12 object-contain" />
+          <GuaiamuMascot pose="navigator" size={48} label="Guaiamu navegador" />
           <p className="text-body-sm font-medium text-deep-navy">“Olha só o que tá acontecendo na baía enquanto você planeja!”</p>
         </div>
         <div className="space-y-2">

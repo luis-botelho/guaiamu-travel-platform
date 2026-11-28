@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { IMG } from "@/lib/data";
+import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
+import type { MascotPose } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function MascotTip({
@@ -8,21 +9,22 @@ export function MascotTip({
   text = "“Bora explorar o paraíso? Hoje o mar tá perfeito e separei as melhores enseadas pra você!”",
   actionLabel = "Ver roteiro do dia",
   actionHref = "/itinerary",
-  image = IMG.mascot,
+  pose = "explorer",
+  animate = true,
   className,
 }: {
   title?: string;
   text?: string;
   actionLabel?: string;
   actionHref?: string;
-  image?: string;
+  pose?: MascotPose;
+  animate?: boolean;
   className?: string;
 }) {
   return (
     <section className={cn("flex items-center gap-3 rounded-2xl bg-warm-sand p-3 ring-1 ring-coral/15", className)}>
-      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white/70">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image} alt="Mascote Guaiamu" className="h-full w-full object-cover" />
+      <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/70">
+        <GuaiamuMascot pose={pose} size={64} animate={animate} label={`Mascote Guaiamu — ${pose}`} />
       </div>
       <div className="min-w-0 flex-1">
         <span className="flex items-center gap-1 font-display text-label-sm font-bold uppercase tracking-wide text-coral">

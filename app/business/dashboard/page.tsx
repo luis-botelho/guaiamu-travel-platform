@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { DASHBOARD, EXPERIENCES, IMG } from "@/lib/data";
 import type { Experience } from "@/lib/types";
+import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { Badge } from "@/components/ui/Badge";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Input } from "@/components/ui/Input";
@@ -321,8 +322,7 @@ export default function DashboardPage() {
         </a>
 
         <div className="mt-4 flex items-center gap-2 rounded-2xl bg-warm-sand p-3 text-body-sm text-deep-navy/70">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={IMG.mascotCaptain} alt="Capitão Guaiamu" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+          <GuaiamuMascot pose="local_guide" size={40} label="Capitão Guaiamu" className="shrink-0" />
           <span>
             <strong className="font-display font-bold">Dica do dia:</strong> maré favorável para o Dentista a partir
             das 09h30. Bora navegar!

@@ -6,6 +6,7 @@ import { ArrowRight, Bookmark, Clock, MapPin, Navigation, Plus, Star } from "luc
 import { useApp } from "@/app/providers";
 import { EXPERIENCES, PLACES } from "@/lib/data";
 import { InteractiveMap, type MapItem } from "@/components/map/InteractiveMap";
+import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { SearchBar } from "@/components/search/SearchBar";
 import { FilterSheet } from "@/components/filters/FilterSheet";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -100,8 +101,7 @@ export default function MapPage() {
       <div className="relative h-[calc(100vh-14.5rem)] min-h-[420px]">
         <InteractiveMap items={items} selectedId={selectedId} onSelect={setSelectedId} />
         <div className="pointer-events-none absolute left-3 top-3 z-20 flex max-w-[16rem] items-start gap-2 rounded-2xl bg-white/95 p-2.5 shadow-card ring-1 ring-deep-navy/5 backdrop-blur-md">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/11-mascote-guaiamu-navegador-com-quepe-de-capitao.jpg" alt="Guaiamu Navegador" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+          <GuaiamuMascot pose="navigator" size={40} label="Guaiamu Navegador" className="shrink-0" />
           <div>
             <p className="font-display text-label-sm font-bold text-guaiamu-blue">Guaiamu Navegador</p>
             <p className="mt-0.5 text-label-sm leading-snug text-deep-navy/65">

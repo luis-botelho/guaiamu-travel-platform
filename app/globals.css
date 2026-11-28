@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -6,9 +6,11 @@
 
 :root {
   --guaiamu-blue: #0969da;
+  --guaiamu-blue-hover: #0756b5;
   --deep-navy: #101f59;
   --ocean-blue: #48c8f5;
   --warm-sand: #fff8e8;
+  --warm-sand-deep: #f5ebd4;
   --coral: #ff875c;
   --mangrove-green: #38a878;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -25,7 +27,7 @@ body {
 body {
   background: #e8eef3;
   color: var(--deep-navy);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -48,6 +50,63 @@ body {
   }
   .font-display {
     font-family: "Plus Jakarta Sans", Inter, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-num {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bg-caicara-net {
+    background-image: radial-gradient(rgba(9, 105, 218, 0.08) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .bg-nautical-grid {
+    background-image:
+      linear-gradient(to right, rgba(16, 31, 89, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(16, 31, 89, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+}
+
+@keyframes guaiamu-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes guaiamu-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+
+.animate-guaiamu-float {
+  animation: guaiamu-float 3.2s ease-in-out infinite;
+}
+
+.animate-guaiamu-wave {
+  transform-origin: 75% 65%;
+  animation: guaiamu-wave 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-guaiamu-float,
+  .animate-guaiamu-wave {
+    animation: none !important;
   }
 }
 

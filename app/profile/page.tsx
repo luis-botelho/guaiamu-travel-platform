@@ -19,6 +19,7 @@ import {
   Star,
 } from "lucide-react";
 import { EXPERIENCES, IMG, SOCIAL_POSTS } from "@/lib/data";
+import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { useApp } from "@/app/providers";
 import { cn, formatNumber } from "@/lib/utils";
 
@@ -417,8 +418,7 @@ export default function ProfilePage() {
 
       <section className="mx-4 mt-4 flex items-center gap-3 rounded-card bg-warm-sand p-3 ring-1 ring-coral/15">
         <span className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white/70">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={IMG.mascot} alt="Guaiamu companheiro de viagem" className="h-full w-full object-cover" />
+          <GuaiamuMascot pose="celebrating" size={64} label="Guaiamu companheiro de viagem" />
         </span>
         <div className="min-w-0 flex-1">
           <span className="flex items-center gap-1 font-display text-label-sm font-bold uppercase tracking-wide text-coral">

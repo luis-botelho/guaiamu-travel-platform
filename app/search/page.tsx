@@ -27,6 +27,7 @@ import {
   filterExperiences,
 } from "@/lib/data";
 import { useApp } from "@/app/providers";
+import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { CategoryChips } from "@/components/experience/CategoryChips";
 import { ExperienceCard } from "@/components/experience/ExperienceCard";
 import { GuideCard } from "@/components/guide/GuideCard";
@@ -311,8 +312,7 @@ function SearchView() {
       {!hasResults ? (
         <section className="mx-4 mt-5 flex flex-col items-center rounded-card bg-white px-6 py-10 text-center shadow-card ring-1 ring-deep-navy/5">
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-soft text-guaiamu-blue">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={IMG.mascotRelaxing} alt="Guaiamu descansando" className="h-full w-full rounded-full object-cover" />
+            <GuaiamuMascot pose="confused" size={120} label="Guaiamu confuso com a busca" />
           </span>
           <Compass className="mt-3 h-7 w-7 text-coral" />
           <h2 className="mt-2 font-display text-headline-sm font-extrabold text-deep-navy">Eita, não encontramos esse lugar.</h2>

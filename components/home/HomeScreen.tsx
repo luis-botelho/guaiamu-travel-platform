@@ -34,7 +34,7 @@ export function HomeScreen() {
       </div>
 
       <section className="px-4 pb-5">
-        <div className="relative h-56 overflow-hidden rounded-card shadow-card">
+        <div className="relative h-56 overflow-hidden rounded-card shadow-card md:h-80">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={IMG.hero} alt="Arquipélago da Costa Verde em Angra dos Reis" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-deep-navy via-deep-navy/35 to-transparent" />
@@ -70,7 +70,7 @@ export function HomeScreen() {
 
       <section className="px-4 pb-7">
         <SectionHeader kicker="Costa Secreta" title="Experiências imperdíveis" actionLabel="Ver todas" actionHref="/search" />
-        <div className="mt-3 space-y-4">
+        <div className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {experiences.length > 0 ? (
             experiences.map((experience) => <ExperienceCard key={experience.id} experience={experience} />)
           ) : (
@@ -98,11 +98,9 @@ export function HomeScreen() {
               GPS Ativo
             </Badge>
           </div>
-          <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4">
-            {PLACES.slice(0, 3).map((place) => (
-              <div key={place.id} className="w-40 shrink-0">
-                <PlaceCard place={place} compact />
-              </div>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+            {PLACES.slice(0, 6).map((place) => (
+              <PlaceCard key={place.id} place={place} compact />
             ))}
           </div>
         </div>
@@ -110,7 +108,7 @@ export function HomeScreen() {
 
       <section className="px-4 pb-7">
         <SectionHeader kicker="Pessoas da terra" title="Guias Locais Recomendados" actionLabel="Conhecer" actionHref="/guide/capitao-renan" />
-        <div className="mt-3 space-y-2">
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
           {GUIDES.filter((guide) => ["capitao-thiago", "mariana-biologa"].includes(guide.id)).map((guide) => (
             <GuideCard key={guide.id} guide={guide} />
           ))}
@@ -119,7 +117,7 @@ export function HomeScreen() {
 
       <section className="px-4 pb-7">
         <SectionHeader kicker="Tesouros preservados" title="Lugares para salvar" actionLabel="Ver mapa" actionHref="/map" />
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
           {PLACES.filter((place) => ["lopes-mendes", "aventureiro"].includes(place.id)).map((place) => (
             <PlaceCard key={place.id} place={place} />
           ))}

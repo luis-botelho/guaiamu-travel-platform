@@ -19,7 +19,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed bottom-0 left-1/2 z-50 w-full max-w-md -translate-x-1/2 border-t border-deep-navy/5 bg-white/95 pb-safe shadow-nav backdrop-blur-xl"
+      className="fixed bottom-0 left-1/2 z-50 w-full max-w-md -translate-x-1/2 border-t border-deep-navy/5 bg-white/95 pb-safe shadow-nav backdrop-blur-xl md:hidden"
     >
       <ul className="grid h-16 grid-cols-5">
         {ITEMS.map((item) => {

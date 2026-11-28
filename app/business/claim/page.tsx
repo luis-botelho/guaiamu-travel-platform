@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import { IMG } from "@/lib/data";
+import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { useApp } from "@/app/providers";
@@ -132,8 +133,7 @@ export default function ClaimPage() {
 
         <section className="mt-4 flex items-center gap-3 rounded-card bg-warm-sand p-3 ring-1 ring-coral/15">
           <span className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white/70">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={IMG.mascotCaptain} alt="Capitão Guaiamu" className="h-full w-full object-cover" />
+            <GuaiamuMascot pose="local_guide" size={56} label="Capitão Guaiamu" />
           </span>
           <div className="min-w-0">
             <span className="flex items-center gap-1 font-display text-label-sm font-bold uppercase tracking-wide text-coral">

@@ -6,7 +6,9 @@ Guia náutico mobile-first para descobrir praias, passeios de lancha, guias loca
 
 - Exploração com busca, sugestões e filtros náuticos.
 - Mapa interativo com marcas de preço e painel de detalhes.
-- Páginas de experiência, guia, roteiro, travessias, feed e perfil.
+- Layout unificado: navegação inferior no celular e sidebar com rodapé editorial no desktop.
+- Mascote vetorial com 10 poses, compartilhado por todas as telas.
+- Páginas de experiência, guia, roteiro, travessias, feed, mensagens e perfil.
 - Área do operador: reivindicação de negócio, acompanhamento do pedido e painel.
 - Dados locais de demonstração para rodar sem backend.
 - Integração opcional com Supabase/PostGIS e Mapbox GL JS.
@@ -63,7 +65,8 @@ Execute `supabase/schema.sql` no SQL Editor do Supabase. O script cria:
 
 ```
 app/                  rotas e shell da aplicação
-components/layout/    cabeçalho, navegação inferior e mascote
+components/layout/    header, navegação mobile/desktop, rodapé e mascote flutuante
+components/mascot/    mascote SVG canônico com poses
 components/ui/        botões, badges, sheets, inputs e cards base
 components/map/       mapa Mapbox com fallback interativo
 components/filters/   filtros náuticos
@@ -74,4 +77,4 @@ supabase/schema.sql   schema PostgreSQL/PostGIS
 
 ## Rotas
 
-`/`, `/map`, `/experience/[id]`, `/itinerary`, `/feed`, `/guide/[id]`, `/transport`, `/search`, `/profile`, `/business/claim`, `/business/claim/success`, `/business/dashboard`.
+`/`, `/map`, `/experience/[id]`, `/itinerary`, `/feed`, `/guide/[id]`, `/transport`, `/search`, `/profile`, `/messages`, `/business/claim`, `/business/claim/success`, `/business/dashboard`.

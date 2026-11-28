@@ -36,6 +36,7 @@ import { Button } from "@/components/ui/Button";
 import { SaveButton } from "@/components/ui/SaveButton";
 import { cn, formatBRL } from "@/lib/utils";
 import type { Experience, TransportRoute } from "@/lib/types";
+import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 
 const PIER_TABS: Array<{ id: string; label: string }> = [
   { id: "todos", label: "Todos os cais (3)" },
@@ -101,8 +102,7 @@ export default function TransportPage() {
         <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary-soft/70 blur-2xl" />
         <div className="relative flex items-start gap-4">
           <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-surface-container-low">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={IMG.mascotCaptain} alt="Mascote Guaiamu navegador com quepe de capitão" className="h-full w-full object-cover" />
+            <GuaiamuMascot pose="navigator" size={80} label="Guaiamu navegador" />
           </div>
           <div className="min-w-0 flex-1">
             <span className="flex items-center gap-1 font-display text-label-sm font-bold uppercase tracking-wide text-coral">
@@ -386,7 +386,7 @@ export function ExperienceDetailClient({ experience }: { experience: Experience 
   ];
 
   return (
-    <div className="pb-44">
+    <div className="pb-44 md:pb-8 md:pr-80">
       <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-4">
         <Link href="/search" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-deep-navy shadow-card">
           <ChevronLeft className="h-5 w-5" />
@@ -434,6 +434,32 @@ export function ExperienceDetailClient({ experience }: { experience: Experience 
           ))}
         </div>
       </section>
+
+      {/* Cartão de reserva fixo no desktop (o mobile usa a barra inferior) */}
+      <aside className="fixed right-6 top-28 z-30 hidden w-72 rounded-card bg-white p-4 shadow-float ring-1 ring-guaiamu-blue/15 md:block xl:right-10">
+        <span className="guaiamu-kicker">Reserva verificada</span>
+        <p className="mt-1 font-display text-headline-sm font-bold leading-snug text-deep-navy">{experience.title}</p>
+        <div className="mt-3 flex items-end gap-2">
+          <strong className="font-display text-headline-md font-extrabold text-guaiamu-blue">{formatBRL(experience.price)}</strong>
+          <span className="pb-1 text-label-sm text-deep-navy/50">/ pessoa</span>
+        </div>
+        <p className="mt-1 flex items-center gap-1.5 text-label-sm text-deep-navy/60">
+          <Star className="h-3.5 w-3.5 fill-coral text-coral" />
+          {experience.rating.toFixed(2)} · {experience.reviews} avaliações
+        </p>
+        <Button
+          fullWidth
+          className="mt-4"
+          onClick={() => showToast(`Reserva iniciada! ${experience.title} · ${formatBRL(experience.price)} por pessoa.`)}
+        >
+          Reservar agora
+          <ArrowRight className="h-4 w-4" />
+        </Button>
+        <p className="mt-3 flex items-center gap-1.5 text-label-sm text-mangrove-green">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          Cancelamento flexível até 48h antes
+        </p>
+      </aside>
 
       <section className="mt-4 space-y-3 px-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -669,7 +695,7 @@ export function ExperienceDetailClient({ experience }: { experience: Experience 
       </section>
 
       {/* Barra fixa de reserva */}
-      <div className="fixed bottom-[calc(5.5rem+var(--safe-bottom))] left-1/2 z-40 w-full max-w-md -translate-x-1/2 border-t border-coastal-line bg-white/95 px-4 py-3 shadow-nav backdrop-blur-md">
+      <div className="fixed bottom-[calc(5.5rem+var(--safe-bottom))] left-1/2 z-40 w-full max-w-md -translate-x-1/2 border-t border-coastal-line bg-white/95 px-4 py-3 shadow-nav backdrop-blur-md md:hidden">
         <div className="flex items-center gap-3">
           <div className="min-w-0 shrink-0">
             <span className="block font-display text-label-sm text-deep-navy/55">A partir de</span>

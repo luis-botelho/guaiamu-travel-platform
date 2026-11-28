@@ -18,19 +18,21 @@ import {
   Star,
 } from "lucide-react";
 import { IMG, SOCIAL_POSTS, getExperience } from "@/lib/data";
-import type { SocialPost } from "@/lib/types";
+import type { MascotPose, SocialPost } from "@/lib/types";
+import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { useApp } from "@/app/providers";
 import { cn, formatBRL, formatNumber } from "@/lib/utils";
 
 type StoryItem = {
   label: string;
-  image: string;
+  image?: string;
+  pose?: MascotPose;
   href: string;
   highlight?: boolean;
 };
 
 const STORIES: StoryItem[] = [
-  { label: "Dicas Guaiamu", image: IMG.mascotCaptain, href: "/guide/capitao-renan", highlight: true },
+  { label: "Dicas Guaiamu", pose: "welcome", href: "/guide/capitao-renan", highlight: true },
   { label: "Ilhas Botinas", image: IMG.botinasFeed, href: "/experience/botinas-snorkel" },
   { label: "Lagoa Azul", image: IMG.lagoaAzul, href: "/experience/lagoa-azul-privativa" },
   { label: "Aventureiro", image: IMG.aventureiro, href: "/experience/volta-completa-ilha-grande" },
@@ -60,12 +62,12 @@ function Story({ story }: { story: StoryItem }) {
         )}
       >
         <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white p-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={story.image}
-            alt={story.label}
-            className={cn("h-full w-full", story.highlight ? "object-contain" : "rounded-full object-cover")}
-          />
+          {story.pose ? (
+            <GuaiamuMascot pose={story.pose} size={58} label={`Dica Guaiamu — ${story.label}`} />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={story.image} alt={story.label} className="h-full w-full rounded-full object-cover" />
+          )}
         </span>
         {story.highlight ? (
           <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-guaiamu-blue text-white shadow-md">
@@ -85,9 +87,13 @@ function PostHeader({ post, verified }: { post: SocialPost; verified?: boolean }
 
   return (
     <div className="flex items-center gap-3 px-4 py-3">
-      <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-coastal-mist ring-1 ring-deep-navy/5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={post.avatar} alt={post.author} className="h-full w-full object-cover" loading="lazy" />
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-coastal-mist ring-1 ring-deep-navy/5">
+        {post.author === "Guaiamu Oficial" ? (
+          <GuaiamuMascot pose="welcome" size={40} label={post.author} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={post.avatar} alt={post.author} className="h-full w-full object-cover" loading="lazy" />
+        )}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
@@ -228,9 +234,8 @@ function MascotTipPost({ post }: { post: SocialPost }) {
     <article className="overflow-hidden rounded-card bg-warm-sand shadow-card ring-1 ring-coral/15">
       <PostHeader post={post} />
       <div className="mx-4 flex items-center gap-3 rounded-2xl bg-white/80 p-3">
-        <span className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.image} alt="Mascote Guaiamu navegador" className="h-full w-full object-cover" loading="lazy" />
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
+          <GuaiamuMascot pose="safety" size={64} label="Dica do Guaiamu" />
         </span>
         <div className="min-w-0">
           <span className="flex items-center gap-1 font-display text-label-sm font-bold uppercase tracking-wide text-coral">
