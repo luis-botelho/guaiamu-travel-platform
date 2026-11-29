@@ -11,7 +11,7 @@ const NAV = [
   { href: "/", label: "Explorar", icon: Compass },
   { href: "/map", label: "Mapa", icon: Map },
   { href: "/itinerary", label: "Roteiro", icon: Luggage },
-  { href: "/feed", label: "Feed", icon: BookOpen },
+  { href: "/feed", label: "Histórias", icon: BookOpen },
   { href: "/community", label: "Comunidade", icon: PenLine },
   { href: "/packages", label: "Pacotes", icon: Package },
   { href: "/messages", label: "Mensagens", icon: MessageCircle },
@@ -34,7 +34,7 @@ export function SideNav() {
         </span>
       </Link>
 
-      <nav aria-label="Navegação principal" className="mt-9 space-y-1.5">
+      <nav aria-label="Navegação principal desktop" className="mt-9 space-y-1.5">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
@@ -43,13 +43,13 @@ export function SideNav() {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-12 items-center gap-3 rounded-2xl px-4 font-display text-label-lg font-bold transition",
+                "flex h-12 items-center gap-3 rounded-2xl px-4 text-label-lg font-bold transition",
                 active
                   ? "bg-primary-soft text-guaiamu-blue shadow-sm"
                   : "text-deep-navy/65 hover:bg-coastal-mist hover:text-deep-navy",
               )}
             >
-              <Icon className={cn("h-5 w-5", active ? "text-guaiamu-blue" : "text-ocean-blue")} />
+              <Icon className={cn("h-5 w-5", active ? "text-guaiamu-blue" : "text-guaiamu-blue")} />
               {label}
             </Link>
           );
@@ -59,7 +59,7 @@ export function SideNav() {
       <div className="mt-8 rounded-3xl bg-gradient-to-br from-primary-soft to-coastal-surface p-4">
         <GuaiamuMascot pose="welcome" size={84} animate label="Guaiamu, seu companheiro de viagem" className="mx-auto block" />
         <p className="mt-2 text-center font-display text-label-lg font-bold text-deep-navy">Bora navegar?</p>
-        <p className="mt-1 text-center text-body-sm leading-snug text-deep-navy/65">
+        <p className="mt-1 text-center text-body-sm leading-snug text-deep-navy/70">
           Tenho dicas de maré, praias secretas e boas caminhadas.
         </p>
         <Link href="/itinerary" className="guaiamu-primary mt-4 w-full !h-10 !text-label-md">
@@ -71,19 +71,19 @@ export function SideNav() {
       <div className="mt-auto space-y-2 border-t border-coastal-line pt-4">
         <Link
           href="/transport"
-          className="flex items-center gap-3 rounded-2xl px-3 py-2 text-label-md font-bold text-deep-navy/70 transition hover:bg-coastal-mist"
+          className="flex min-h-11 items-center gap-3 rounded-2xl px-3 py-2 text-label-md font-bold text-deep-navy/70 transition hover:bg-coastal-mist focus-visible:ring-2 focus-visible:ring-guaiamu-blue"
         >
           <Anchor className="h-4 w-4 text-guaiamu-blue" />
           Travessias e horários
         </Link>
         <Link
           href="/business/dashboard"
-          className="flex items-center gap-3 rounded-2xl px-3 py-2 text-label-md font-bold text-deep-navy/70 transition hover:bg-coastal-mist"
+          className="flex min-h-11 items-center gap-3 rounded-2xl px-3 py-2 text-label-md font-bold text-deep-navy/70 transition hover:bg-coastal-mist focus-visible:ring-2 focus-visible:ring-guaiamu-blue"
         >
-          <ShieldCheck className="h-4 w-4 text-mangrove-green" />
+          <ShieldCheck className="h-4 w-4 text-green-ink" />
           Área do operador
         </Link>
-        <p className="px-3 pt-2 text-label-sm text-deep-navy/40">Angra dos Reis · Ilha Grande</p>
+        <p className="px-3 pt-2 text-label-sm text-deep-navy/65">Angra dos Reis · Ilha Grande</p>
       </div>
     </aside>
   );

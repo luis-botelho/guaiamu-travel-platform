@@ -7,23 +7,49 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { SideNav } from "@/components/layout/SideNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MascotWidget } from "@/components/layout/MascotWidget";
+import { siteUrl } from "@/lib/routeParams";
 
+const siteTitle = "Guaiamu — Angra dos Reis & Ilha Grande";
+const siteDescription =
+  "Descubra praias, passeios de lancha, guias locais e roteiros náuticos em Angra dos Reis e Ilha Grande com quem vive a Costa Verde.";
+const socialImage = "/images/24-image.jpg";
+const socialImageAlt = "Ilhas e praias da Costa Verde vistas do mar em Angra dos Reis";
+
+// Atenção aos WPs de páginas: com o template abaixo, títulos filhos já finalizados
+// em "· Guaiamu" ficariam duplicados. Use `title: { absolute: "..." }` ou um
+// título curto (sem o sufixo) nas Páginas/rotas filhas.
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
-    default: "Guaiamu — Angra dos Reis & Ilha Grande",
+    default: siteTitle,
     template: "%s · Guaiamu",
   },
-  description:
-    "Descubra praias, passeios de lancha, guias locais e roteiros náuticos em Angra dos Reis e Ilha Grande com quem vive a Costa Verde.",
-  manifest: "/manifest.json",
+  description: siteDescription,
   applicationName: "Guaiamu",
+  manifest: "/manifest.json",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Guaiamu" },
+  // Sem canonical global: cada rota deve declarar o próprio (evita herança para "/").
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "/",
+    siteName: "Guaiamu",
+    title: siteTitle,
+    description: siteDescription,
+    images: [{ url: socialImage, alt: socialImageAlt }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+    images: [{ url: socialImage, alt: socialImageAlt }],
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  // Sem maximumScale/user-scalable=no: WCAG 1.4.4 exige zoom de até 200%.
   themeColor: "#0969DA",
 };
 
@@ -31,13 +57,25 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="pt-BR">
       <body>
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-guaiamu-blue focus:px-5 focus:py-3 focus:text-label-md focus:font-bold focus:text-white focus:shadow-float focus:outline-none focus:ring-2 focus:ring-white/70"
+        >
+          Pular para o conteúdo
+        </a>
         <AppProviders>
           <div className="min-h-screen bg-white md:bg-coastal-mist">
             <SideNav />
             <div className="md:pl-64">
               <div className="relative mx-auto min-h-screen w-full max-w-md bg-white shadow-[0_0_60px_rgba(16,31,89,0.12)] md:max-w-6xl md:bg-transparent md:shadow-none">
                 <Header />
-                <main className="min-h-[calc(100vh-9rem)] pb-[calc(5.5rem+var(--safe-bottom))] md:pb-0">{children}</main>
+                <main
+                  id="conteudo"
+                  tabIndex={-1}
+                  className="min-h-[calc(100vh-9rem)] pb-[calc(5.5rem+var(--safe-bottom))] focus:outline-none md:pb-0"
+                >
+                  {children}
+                </main>
                 <SiteFooter />
                 <MascotWidget />
                 <BottomNav />

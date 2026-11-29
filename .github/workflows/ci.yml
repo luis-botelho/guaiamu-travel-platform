@@ -15,6 +15,14 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Nenhum segredo é necessário: Supabase e Mapbox são opcionais.
+      # Valores literais apenas para estabilizar build e canonical no CI.
+      NEXT_PUBLIC_SUPABASE_URL: ""
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
+      NEXT_PUBLIC_MAPBOX_TOKEN: ""
+      NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ""
+      NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,3 +41,30 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Smoke é bloqueante: roda depois do build e falha o job se qualquer checagem falhar.
+      - name: Smoke (bloqueante)
+        run: |
+          npm run start -- -p 3000 > /tmp/guaiamu-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'pkill -TERM -P "$SERVER_PID" 2>/dev/null || true; kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 2 http://127.0.0.1:3000 > /dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              echo "Servidor encerrou antes de ficar saudável."
+              exit 1
+            fi
+            sleep 1
+          done
+
+          if [ "$ready" -ne 1 ]; then
+            echo "Servidor não ficou saudável após 30 tentativas."
+            exit 1
+          fi
+
+          BASE_URL=http://127.0.0.1:3000 npm run smoke

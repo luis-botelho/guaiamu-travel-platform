@@ -17,7 +17,7 @@ export function PlaceCard({ place, compact = false }: { place: Place; compact?: 
         </span>
         <div className="p-3">
           <h3 className="truncate font-display text-label-lg font-bold text-deep-navy">{place.name}</h3>
-          <p className="truncate text-body-sm text-deep-navy/55">{place.subtitle}</p>
+          <p className="truncate text-body-sm text-deep-navy/65">{place.subtitle}</p>
         </div>
       </Link>
       <SaveButton id={place.id} variant="bookmark" className="absolute right-2 top-2 h-7 w-7" />

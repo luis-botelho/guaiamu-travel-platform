@@ -6,97 +6,516 @@ import {
   Anchor,
   Award,
   Bookmark,
-  Camera,
   CheckCircle2,
-  Heart,
+  FileText,
   Lock,
-  MessageCircle,
-  Pencil,
-  QrCode,
-  Settings,
-  Share2,
+  Luggage,
+  MapPin,
+  Package,
+  Route,
+  ShoppingBag,
   Sparkles,
   Star,
+  Users,
+  type LucideIcon,
 } from "lucide-react";
-import { EXPERIENCES, IMG, SOCIAL_POSTS } from "@/lib/data";
+import { CREATORS, EXPERIENCES, IMG, LOCAL_AUTHOR, PACKAGES, PLACES, POSTS, getCreator, getGuide } from "@/lib/data";
 import { GuaiamuMascot } from "@/components/mascot/GuaiamuMascot";
 import { useApp } from "@/app/providers";
-import { cn, formatNumber } from "@/lib/utils";
+import type { Creator, Review } from "@/lib/types";
+import { cn, formatBRL, formatNumber } from "@/lib/utils";
 
-type Tab = "diario" | "salvos" | "roteiros";
+type HubId = "historias" | "avaliacoes" | "pacotes" | "salvos" | "roteiro" | "seguidos" | "sacola";
 
-const METRICS = [
-  { value: "14", label: "Praias" },
-  { value: "6", label: "Passeios" },
-  { value: "420", label: "Seguidores" },
-  { value: "285", label: "Seguindo" },
-] as const;
+type CatalogItem = {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  href: string;
+  kind: string;
+  onMap: boolean;
+};
 
-const ACHIEVEMENTS = [
-  { title: "Explorador de Ilhas", detail: "Visitou mais de 5 ilhas em Angra", unlocked: true },
-  { title: "Amante do Oceano", detail: "Snorkel na Lagoa Azul e Ilhas Botinas", unlocked: true },
-  { title: "Navegador Caiçara", detail: "Completou travessia marítima completa", unlocked: true },
-  { title: "Planejador Nato", detail: "Criou 3 roteiros no aplicativo", unlocked: true },
-] as const;
+const CATALOG: CatalogItem[] = [
+  ...POSTS.map((post) => ({
+    id: post.id,
+    title: post.title,
+    subtitle: `${post.authorName} · ${post.placeName}`,
+    image: post.cover,
+    href: `/post/${post.id}`,
+    kind: "História",
+    onMap: true,
+  })),
+  ...CREATORS.map((creator) => ({
+    id: creator.id,
+    title: creator.name,
+    subtitle: `${creator.location} · ${creator.kind}`,
+    image: creator.avatar,
+    href: creatorHref(creator),
+    kind: "Criador",
+    onMap: true,
+  })),
+  ...PACKAGES.map((pkg) => ({
+    id: pkg.id,
+    title: pkg.title,
+    subtitle: `Pacote · ${formatBRL(pkg.price)}`,
+    image: pkg.image,
+    href: `/packages#${pkg.id}`,
+    kind: "Pacote",
+    onMap: true,
+  })),
+  ...EXPERIENCES.map((experience) => ({
+    id: experience.id,
+    title: experience.title,
+    subtitle: `${experience.location} · ${experience.duration}`,
+    image: experience.image,
+    href: `/experience/${experience.id}`,
+    kind: "Passeio",
+    onMap: true,
+  })),
+  ...PLACES.map((place) => ({
+    id: place.id,
+    title: place.name,
+    subtitle: place.subtitle,
+    image: place.image,
+    href: `/map?place=${encodeURIComponent(place.id)}`,
+    kind: "Lugar",
+    onMap: true,
+  })),
+];
 
-const COLLECTIONS = [
-  { title: "Lopes Mendes", image: IMG.lopesMendes, likes: 84 },
-  { title: "Lagoa Azul", image: IMG.lagoaAzul, likes: 128 },
-  { title: "Dentista", image: IMG.dentista, likes: 95 },
-  { title: "Saco do Céu", image: IMG.sacoDoCeu, likes: 210 },
-] as const;
+function creatorHref(creator: Creator): string {
+  return creator.kind === "guia" && creator.guideId ? `/guide/${creator.guideId}` : `/business/${creator.id}`;
+}
 
-const JOURNAL = [
-  { title: "Lopes Mendes", image: IMG.lopesMendesAerial, likes: 76, place: "Ilha Grande" },
-  { title: "Ilhas Botinas", image: IMG.botinasFeed, likes: 154, place: "Angra dos Reis" },
-  { title: "Pôr do Sol no Dentista", image: IMG.dentistaSunset, likes: 210, place: "Ilha da Gipóia" },
-  { title: "Saco do Céu", image: IMG.sacoDoCeu, likes: 128, place: "Ilha Grande" },
-  { title: "Mar de Espelho", image: IMG.enseadaPalmas, likes: 95, place: "Enseada de Palmas" },
-  { title: "Peixe na Telha", image: IMG.fishTelha, likes: 84, place: "Flutuante do Céu" },
-] as const;
-
-function Stars() {
+function resolveItem(id: string): CatalogItem {
   return (
-    <span className="flex items-center gap-0.5 text-coral" aria-label="5 de 5 estrelas">
+    CATALOG.find((item) => item.id === id) ?? {
+      id,
+      title: id,
+      subtitle: "Item registrado nesta sessão local",
+      image: IMG.routeMap,
+      href: "/map",
+      kind: "Item local",
+      onMap: false,
+    }
+  );
+}
+
+function reviewDestination(review: Review): { label: string; href: string } {
+  if (review.targetType === "guia") {
+    const guide = getGuide(review.targetId);
+    if (guide) return { label: guide.name, href: `/guide/${guide.id}` };
+    const creator = getCreator(review.targetId) ?? CREATORS.find((item) => item.guideId === review.targetId);
+    if (creator) return { label: creator.name, href: creatorHref(creator) };
+  }
+  if (review.targetType === "estabelecimento") {
+    const creator = getCreator(review.targetId);
+    if (creator && creator.kind !== "guia") return { label: creator.name, href: `/business/${creator.id}` };
+  }
+  if (review.targetType === "pacote") {
+    const pkg = PACKAGES.find((item) => item.id === review.targetId);
+    if (pkg) return { label: pkg.title, href: `/packages#${pkg.id}` };
+  }
+  if (review.targetType === "experiencia") {
+    const experience = EXPERIENCES.find((item) => item.id === review.targetId);
+    if (experience) return { label: experience.title, href: `/experience/${experience.id}` };
+  }
+  const fallback = resolveItem(review.targetId);
+  return {
+    label: fallback.title,
+    href: fallback.onMap ? `/map#${encodeURIComponent(review.targetId)}` : "/map",
+  };
+}
+
+function RatingStars({ value }: { value: number }) {
+  return (
+    <span
+      role="img"
+      className="flex items-center gap-0.5 text-coral-ink"
+      aria-label={`${String(value).replace(".", ",")} de 5 estrelas`}
+    >
       {Array.from({ length: 5 }).map((_, index) => (
-        <Star key={index} className="h-3.5 w-3.5 fill-current" />
+        <Star
+          key={index}
+          className={cn("h-3.5 w-3.5", index < Math.round(value) ? "fill-current" : "text-deep-navy/65")}
+        />
       ))}
     </span>
   );
 }
 
-export default function ProfilePage() {
-  const [tab, setTab] = React.useState<Tab>("diario");
-  const { saved, toggleSave, isSaved, showToast } = useApp();
-  const savedExperiences = EXPERIENCES.filter((experience) => isSaved(experience.id));
-  const journalPosts = SOCIAL_POSTS.filter((post) => post.id === "post-lopes" || post.id === "post-renan");
+function LocalBadge() {
+  return (
+    <span className="inline-block rounded-full bg-coastal-mist px-2 py-0.5 text-label-sm text-deep-navy/65">
+      Só neste dispositivo
+    </span>
+  );
+}
 
-  const tabs: Array<{ id: Tab; label: string }> = [
-    { id: "diario", label: "Diário" },
-    { id: "salvos", label: `Salvos (${saved.length || 18})` },
-    { id: "roteiros", label: "Roteiros" },
+function EmptyState({
+  icon: Icon,
+  title,
+  text,
+  href,
+  cta,
+}: {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  href: string;
+  cta: string;
+}) {
+  return (
+    <div className="rounded-card border border-dashed border-guaiamu-blue/30 bg-primary-soft/40 p-5 text-center">
+      <Icon className="mx-auto h-7 w-7 text-guaiamu-blue" aria-hidden="true" />
+      <p className="mt-2 font-display text-headline-sm font-bold text-deep-navy">{title}</p>
+      <p className="mt-1 text-body-sm text-deep-navy/65">{text}</p>
+      <Link href={href} className="guaiamu-primary mt-4 inline-flex h-10 items-center px-4 text-label-md">
+        {cta}
+      </Link>
+    </div>
+  );
+}
+
+function ItemRow({ item }: { item: CatalogItem }) {
+  return (
+    <article className="flex gap-3 rounded-2xl bg-white p-3 shadow-card ring-1 ring-deep-navy/5">
+      <Link
+        href={item.href}
+        aria-label={`Abrir ${item.title}`}
+        className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-coastal-mist"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={item.image} alt="" className="h-full w-full object-cover" loading="lazy" />
+      </Link>
+      <div className="min-w-0 flex-1">
+        <span className="font-display text-label-sm font-bold uppercase tracking-wide text-guaiamu-blue">{item.kind}</span>
+        <Link
+          href={item.href}
+          className="mt-0.5 block truncate font-display text-label-lg font-bold text-deep-navy hover:underline"
+        >
+          {item.title}
+        </Link>
+        <p className="truncate text-label-sm text-deep-navy/65">{item.subtitle}</p>
+        {item.onMap ? (
+          <Link
+            href={`/map?place=${encodeURIComponent(item.id)}`}
+            className="mt-1 inline-flex items-center gap-1 font-display text-label-sm font-bold text-guaiamu-blue hover:underline"
+          >
+            <MapPin className="h-3 w-3" /> Ver figurinha no mapa
+          </Link>
+        ) : (
+          <span className="mt-1 block">
+            <LocalBadge />
+          </span>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export default function ProfilePage() {
+  const { saved, trip, following, cart, myPosts, myReviews, myPackages } = useApp();
+  const [section, setSection] = React.useState<HubId>("historias");
+
+  const hubItems: Array<{ id: HubId; label: string; count: number; icon: LucideIcon }> = [
+    { id: "historias", label: "Histórias", count: myPosts.length, icon: FileText },
+    { id: "avaliacoes", label: "Avaliações", count: myReviews.length, icon: Star },
+    { id: "pacotes", label: "Pacotes", count: myPackages.length, icon: Package },
+    { id: "salvos", label: "Salvos", count: saved.length, icon: Bookmark },
+    { id: "roteiro", label: "Roteiro", count: trip.length, icon: Route },
+    { id: "seguidos", label: "Seguidos", count: following.length, icon: Users },
+    { id: "sacola", label: "Sacola", count: cart.length, icon: Luggage },
   ];
+
+  const metrics = hubItems.slice(0, 4);
+  const achievements = [
+    { title: "Primeira história", detail: "Publicou uma história nesta sessão", unlocked: myPosts.length > 0 },
+    { title: "Olho crítico", detail: "Deixou uma avaliação nesta sessão", unlocked: myReviews.length > 0 },
+    { title: "Curador da baía", detail: "Salvou 3 lugares no Guaiamu", unlocked: saved.length >= 3 },
+    { title: "Planejador", detail: "Montou 3 paradas no roteiro", unlocked: trip.length >= 3 },
+  ];
+  const unlockedAchievements = achievements.filter((item) => item.unlocked).length;
+
+  function renderPanel(): React.ReactNode {
+    if (section === "historias") {
+      if (myPosts.length === 0) {
+        return (
+          <EmptyState
+            icon={FileText}
+            title="Nenhuma história nesta sessão"
+            text="Publique uma história na comunidade e ela aparece aqui com caminho de volta ao mapa."
+            href="/community"
+            cta="Ir para a comunidade"
+          />
+        );
+      }
+      return (
+        <div className="space-y-3">
+          {myPosts.map((post) => {
+            const isLocalOrigin = post.authorId === LOCAL_AUTHOR.id || post.id.startsWith("post-");
+            const href = `/post/${encodeURIComponent(post.id)}`;
+            return (
+              <article key={post.id} className="rounded-2xl bg-white p-3 shadow-card ring-1 ring-deep-navy/5">
+                <div className="flex gap-3">
+                  <Link href={href} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-coastal-mist">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={post.cover} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <span className="font-display text-label-sm font-bold uppercase tracking-wide text-guaiamu-blue">
+                      {isLocalOrigin ? "Rascunho local" : "História do catálogo"}
+                    </span>
+                    <Link
+                      href={href}
+                      className="mt-0.5 block font-display text-label-lg font-bold text-deep-navy hover:underline"
+                    >
+                      {post.title}
+                    </Link>
+                    <p className="line-clamp-2 text-body-sm text-deep-navy/65">{post.excerpt}</p>
+                    <p className="mt-1 text-label-sm text-deep-navy/65">
+                      {post.placeName} · {formatNumber(post.likes)} curtidas
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <Link href={href} className="font-display text-label-sm font-bold text-guaiamu-blue hover:underline">
+                    Ler história
+                  </Link>
+                  <Link
+                    href={`/map?place=${encodeURIComponent(post.id)}`}
+                    className="inline-flex items-center gap-1 font-display text-label-sm font-bold text-guaiamu-blue hover:underline"
+                  >
+                    <MapPin className="h-3 w-3" /> Ver no mapa
+                  </Link>
+                  {isLocalOrigin ? <LocalBadge /> : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (section === "avaliacoes") {
+      if (myReviews.length === 0) {
+        return (
+          <EmptyState
+            icon={Star}
+            title="Nenhuma avaliação nesta sessão"
+            text="Avalie um passeio, guia ou lugar no mapa e sua nota aparece aqui."
+            href="/map"
+            cta="Explorar no mapa"
+          />
+        );
+      }
+      return (
+        <div className="space-y-3">
+          {myReviews.map((review) => {
+            const destination = reviewDestination(review);
+            return (
+              <article key={review.id} className="rounded-2xl bg-white p-3 shadow-card ring-1 ring-deep-navy/5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-label-sm font-bold uppercase tracking-wide text-guaiamu-blue">
+                    {review.targetType}
+                  </span>
+                  <RatingStars value={review.rating} />
+                </div>
+                <Link
+                  href={destination.href}
+                  className="mt-1 block font-display text-label-lg font-bold text-deep-navy hover:underline"
+                >
+                  {destination.label}
+                </Link>
+                <p className="mt-1 text-body-sm leading-snug text-deep-navy/70">“{review.text}”</p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-label-sm text-deep-navy/65">
+                  <span>
+                    {review.date} · {formatNumber(review.helpful)} acharam útil
+                  </span>
+                  <Link href="/map" className="inline-flex items-center gap-1 font-bold text-guaiamu-blue hover:underline">
+                    <MapPin className="h-3 w-3" /> Ver no mapa
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (section === "pacotes") {
+      if (myPackages.length === 0) {
+        return (
+          <EmptyState
+            icon={Package}
+            title="Nenhum pacote nesta sessão"
+            text="Os pacotes que você publicar ficam aqui; enquanto isso, explore a oferta dos guias."
+            href="/packages"
+            cta="Explorar pacotes"
+          />
+        );
+      }
+      return (
+        <div className="space-y-3">
+          {myPackages.map((pkg) => {
+            const isLocalOrigin = pkg.creatorId === LOCAL_AUTHOR.id || pkg.id.startsWith("pkg-");
+            const href = `/packages#${encodeURIComponent(pkg.id)}`;
+            const creator = getCreator(pkg.creatorId) ?? CREATORS.find((item) => item.id === pkg.creatorId);
+            return (
+              <article key={pkg.id} className="rounded-2xl bg-white p-3 shadow-card ring-1 ring-deep-navy/5">
+                <div className="flex gap-3">
+                  <Link href={href} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-coastal-mist">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={pkg.image} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <span className="font-display text-label-sm font-bold uppercase tracking-wide text-guaiamu-blue">
+                      {isLocalOrigin ? "Publicado nesta sessão" : "Pacote do catálogo"}
+                    </span>
+                    <Link href={href} className="mt-0.5 block font-display text-label-lg font-bold text-deep-navy hover:underline">
+                      {pkg.title}
+                    </Link>
+                    <p className="line-clamp-2 text-body-sm text-deep-navy/65">{pkg.summary}</p>
+                    <p className="mt-1 text-label-sm text-deep-navy/65">
+                      {formatBRL(pkg.price)} · {pkg.duration}
+                      {creator ? ` · ${creator.name}` : ""}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <Link href={href} className="font-display text-label-sm font-bold text-guaiamu-blue hover:underline">
+                    Ver pacote
+                  </Link>
+                  <Link
+                    href={`/map?place=${encodeURIComponent(pkg.id)}`}
+                    className="inline-flex items-center gap-1 font-display text-label-sm font-bold text-guaiamu-blue hover:underline"
+                  >
+                    <MapPin className="h-3 w-3" /> Ver no mapa
+                  </Link>
+                  {isLocalOrigin ? <LocalBadge /> : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (section === "salvos" || section === "roteiro") {
+      const ids = section === "salvos" ? saved : trip;
+      if (ids.length === 0) {
+        return (
+          <EmptyState
+            icon={section === "salvos" ? Bookmark : Route}
+            title={section === "salvos" ? "Nenhum lugar salvo" : "Roteiro vazio"}
+            text={
+              section === "salvos"
+                ? "Toque no marcador de um ponto no mapa para guardar suas próximas aventuras aqui."
+                : "Monte seu roteiro no mapa ou adicione paradas na página do itinerário."
+            }
+            href={section === "salvos" ? "/map" : "/itinerary"}
+            cta={section === "salvos" ? "Explorar o mapa" : "Montar roteiro"}
+          />
+        );
+      }
+      return (
+        <div className="space-y-3">
+          {ids.map((id) => (
+            <ItemRow key={id} item={resolveItem(id)} />
+          ))}
+          <Link
+            href={section === "salvos" ? "/map" : "/itinerary"}
+            className="inline-flex items-center gap-1 font-display text-label-md font-bold text-guaiamu-blue hover:underline"
+          >
+            {section === "salvos" ? "Continuar explorando no mapa" : "Abrir roteiro completo"}
+            <MapPin className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      );
+    }
+
+    if (section === "seguidos") {
+      if (following.length === 0) {
+        return (
+          <EmptyState
+            icon={Users}
+            title="Você ainda não segue ninguém"
+            text="Siga guias e negócios da comunidade para acompanhar suas histórias por aqui."
+            href="/community"
+            cta="Conhecer criadores"
+          />
+        );
+      }
+      return (
+        <div className="space-y-3">
+          {following.map((id) => {
+            const creator = getCreator(id) ?? CREATORS.find((item) => item.guideId === id);
+            return (
+              <ItemRow
+                key={id}
+                item={
+                  creator
+                    ? {
+                        id: creator.id,
+                        title: creator.name,
+                        subtitle: `${creator.location} · ${creator.kind}`,
+                        image: creator.avatar,
+                        href: creatorHref(creator),
+                        kind: "Criador seguido",
+                        onMap: true,
+                      }
+                    : resolveItem(id)
+                }
+              />
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (cart.length === 0) {
+      return (
+        <EmptyState
+          icon={ShoppingBag}
+          title="Sacola vazia"
+          text="Reserve um pacote para comparar opções e conversar com o guia antes de decidir."
+          href="/packages"
+          cta="Ver pacotes"
+        />
+      );
+    }
+    return (
+      <div className="space-y-3">
+        {cart.map((id) => {
+          const item = resolveItem(id);
+          const pkg = PACKAGES.find((entry) => entry.id === id) ?? myPackages.find((entry) => entry.id === id);
+          return (
+            <ItemRow
+              key={id}
+              item={{
+                ...item,
+                subtitle: pkg ? `${item.subtitle} · ${formatBRL(pkg.price)}` : item.subtitle,
+                kind: "Pacote na sacola",
+              }}
+            />
+          );
+        })}
+        <Link href="/packages" className="inline-flex items-center gap-1 font-display text-label-md font-bold text-guaiamu-blue hover:underline">
+          Continuar explorando pacotes <ShoppingBag className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="animate-fade-up pb-6">
       <div className="flex items-center justify-between px-4 pb-2 pt-4">
         <span className="guaiamu-kicker">Minha conta Guaiamu</span>
-        <div className="flex items-center gap-1.5">
-          <button
-            aria-label="Compartilhar perfil"
-            onClick={() => showToast("Link do perfil pronto para compartilhar!")}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-coastal-mist text-deep-navy transition hover:bg-primary-soft"
-          >
-            <Share2 className="h-4 w-4" />
-          </button>
-          <button
-            aria-label="Configurações"
-            onClick={() => showToast("Ajustes de privacidade em breve.")}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-coastal-mist text-deep-navy transition hover:bg-primary-soft"
-          >
-            <Settings className="h-4 w-4" />
-          </button>
-        </div>
+        <span className="rounded-full bg-coastal-mist px-3 py-1 font-display text-label-sm font-bold text-deep-navy/65">
+          Demonstração local
+        </span>
       </div>
 
       <section className="relative overflow-hidden bg-coastal-gradient px-4 pb-5 pt-2">
@@ -111,44 +530,77 @@ export default function ProfilePage() {
             <h1 className="font-display text-headline-md font-extrabold text-white">Marina Silva</h1>
             <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 font-display text-label-sm font-bold text-white backdrop-blur-md">
               <Anchor className="h-3.5 w-3.5" />
-              Navegadora Nível 4
+              Sessão local
             </span>
           </div>
         </div>
         <p className="relative mt-3 font-display text-label-md font-bold text-white/95">
-          @marina.viaja • Apaixonada pela Baía de Ilha Grande &amp; Angra
+          @marina.viaja · Perfil de demonstração neste navegador
         </p>
         <p className="relative mt-1 text-body-sm leading-snug text-white/85">
-          Bióloga &amp; fotógrafa amadora de finais de semana. Colecionando enseadas secretas, águas transparentes e
-          histórias de pescador desde 2021 🌊🦀
+          Colecionando enseadas secretas e histórias de pescador. Tudo o que aparece abaixo vem da sua sessão local —
+          nada é publicado ou enviado.
         </p>
       </section>
 
       <section className="px-4 pt-4">
         <div className="grid grid-cols-4 gap-2 rounded-card bg-white p-3 shadow-card ring-1 ring-deep-navy/5">
-          {METRICS.map((metric) => (
-            <div key={metric.label} className="text-center">
-              <span className="block font-display text-headline-sm font-extrabold text-deep-navy">{metric.value}</span>
-              <span className="block text-label-sm text-deep-navy/55">{metric.label}</span>
+          {metrics.map((metric) => (
+            <div key={metric.id} className="text-center">
+              <span className="block font-display text-headline-sm font-extrabold text-deep-navy">
+                {formatNumber(metric.count)}
+              </span>
+              <span className="block text-label-sm text-deep-navy/65">{metric.label}</span>
             </div>
           ))}
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button
-            onClick={() => showToast("Edição do perfil disponível em breve.")}
-            className="guaiamu-secondary h-11 text-label-md"
-          >
-            <Pencil className="h-4 w-4" />
-            Editar Perfil
-          </button>
-          <button
-            onClick={() => showToast("Passaporte Caiçara desbloqueado na 5ª conquista!")}
-            className="guaiamu-primary h-11 text-label-md"
-          >
-            <QrCode className="h-4 w-4" />
-            Passaporte Caiçara
-          </button>
+        <p className="mt-2 text-center text-label-sm text-deep-navy/65">
+          Contagens reais da sessão · salvo apenas neste navegador
+        </p>
+      </section>
+
+      <section className="mt-5 px-4" aria-labelledby="hub-title">
+        <span className="guaiamu-kicker">Seu espaço</span>
+        <h2 id="hub-title" className="font-display text-headline-md font-bold text-deep-navy">
+          Hub da sua sessão
+        </h2>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          {hubItems.map((item) => {
+            const Icon = item.icon;
+            const selected = section === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSection(item.id)}
+                aria-pressed={selected}
+                aria-controls="painel-hub"
+                className={cn(
+                  "flex min-h-[92px] flex-col items-start gap-1 rounded-2xl p-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-guaiamu-blue",
+                  selected
+                    ? "bg-guaiamu-blue text-white shadow-float"
+                    : "bg-white text-deep-navy shadow-card ring-1 ring-deep-navy/5 hover:bg-coastal-mist",
+                )}
+              >
+                <Icon className={cn("h-5 w-5", selected ? "text-white" : "text-guaiamu-blue")} aria-hidden="true" />
+                <span className="font-display text-headline-sm font-extrabold">{formatNumber(item.count)}</span>
+                <span className="text-label-sm opacity-75">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
+
+        <section id="painel-hub" role="region" aria-label={`Conteúdo: ${hubItems.find((item) => item.id === section)?.label}`} className="mt-4">
+          <div className="mb-3 flex items-end justify-between gap-2">
+            <h3 className="font-display text-headline-sm font-bold text-deep-navy">
+              {hubItems.find((item) => item.id === section)?.label}
+            </h3>
+            <span className="text-label-sm text-deep-navy/65">
+              {formatNumber(hubItems.find((item) => item.id === section)?.count ?? 0)} nesta sessão
+            </span>
+          </div>
+          {renderPanel()}
+        </section>
       </section>
 
       <section className="mx-4 mt-5 rounded-card bg-white p-4 shadow-card ring-1 ring-deep-navy/5">
@@ -157,262 +609,47 @@ export default function ProfilePage() {
             <Award className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-headline-sm font-bold text-deep-navy">Conquistas do Guaiamu</h2>
-            <p className="text-body-sm text-deep-navy/55">Seu progresso explorando a Costa Verde</p>
+            <h2 className="font-display text-headline-sm font-bold text-deep-navy">Conquistas da sessão</h2>
+            <p className="text-body-sm text-deep-navy/65">Desbloqueadas com o que você faz neste navegador</p>
           </div>
-          <span className="font-display text-headline-sm font-extrabold text-guaiamu-blue">5/8</span>
+          <span className="font-display text-headline-sm font-extrabold text-guaiamu-blue">
+            {unlockedAchievements}/{achievements.length}
+          </span>
         </div>
         <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-coastal-line">
-          <div className="h-full rounded-full bg-coastal-gradient" style={{ width: "62.5%" }} />
+          <div
+            className="h-full rounded-full bg-coastal-gradient"
+            style={{ width: `${(unlockedAchievements / achievements.length) * 100}%` }}
+          />
         </div>
         <div className="mt-3 space-y-2">
-          {ACHIEVEMENTS.map((achievement) => (
-            <div key={achievement.title} className="flex items-center gap-3 rounded-2xl bg-coastal-mist p-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-mangrove-green shadow-sm">
-                <CheckCircle2 className="h-4 w-4" />
+          {achievements.map((achievement) => (
+            <div
+              key={achievement.title}
+              className="flex items-center gap-3 rounded-2xl bg-coastal-mist p-2.5"
+            >
+              <span
+                className={cn(
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white shadow-sm",
+                  achievement.unlocked ? "text-green-ink" : "text-deep-navy/65",
+                )}
+              >
+                {achievement.unlocked ? <CheckCircle2 className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-display text-label-lg font-bold text-deep-navy">{achievement.title}</p>
-                <p className="truncate text-label-sm text-deep-navy/55">{achievement.detail}</p>
+                <p className="truncate text-label-sm text-deep-navy/65">{achievement.detail}</p>
               </div>
-              <span className="shrink-0 font-display text-label-sm font-bold text-mangrove-green">Desbloqueado</span>
-            </div>
-          ))}
-          <div className="flex items-center gap-3 rounded-2xl border border-dashed border-deep-navy/15 bg-white p-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-coastal-line text-deep-navy/50">
-              <Lock className="h-4 w-4" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-label-lg font-bold text-deep-navy/60">Lobo do Mar</p>
-              <p className="truncate text-label-sm text-deep-navy/50">Faça um passeio privativo de veleiro</p>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-coastal-line">
-                <div className="h-full rounded-full bg-coral" style={{ width: "70%" }} />
-              </div>
-            </div>
-            <span className="shrink-0 font-display text-label-sm font-bold text-coral">70% Concluído</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-5">
-        <div className="flex items-end justify-between px-4">
-          <div>
-            <span className="guaiamu-kicker">Seus lugares</span>
-            <h2 className="font-display text-headline-md font-bold text-deep-navy">Coleções em Destaque</h2>
-          </div>
-          <button
-            onClick={() => showToast("Nova coleção criada!")}
-            className="font-display text-label-md font-bold text-guaiamu-blue"
-          >
-            + Nova
-          </button>
-        </div>
-        <div className="no-scrollbar mt-3 flex gap-3 overflow-x-auto px-4 pb-1">
-          {COLLECTIONS.map((collection) => (
-            <button
-              key={collection.title}
-              onClick={() => showToast(`Coleção ${collection.title} aberta.`)}
-              className="relative h-28 w-36 shrink-0 overflow-hidden rounded-2xl bg-coastal-mist text-left shadow-card ring-1 ring-deep-navy/5 transition active:scale-[0.98]"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={collection.image} alt={collection.title} className="h-full w-full object-cover" loading="lazy" />
-              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-deep-navy/80 to-transparent px-3 pb-2 pt-8">
-                <span className="font-display text-label-md font-bold text-white">{collection.title}</span>
-                <span className="flex items-center gap-1 text-label-sm font-bold text-white">
-                  <Heart className="h-3 w-3 fill-current" />
-                  {collection.likes}
-                </span>
-              </span>
-            </button>
-          ))}
-          <button
-            onClick={() => showToast("Crie sua próxima coleção de enseadas!")}
-            className="flex h-28 w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-guaiamu-blue/40 bg-primary-soft/40 font-display text-label-md font-bold text-guaiamu-blue"
-          >
-            <Sparkles className="h-5 w-5" />
-            Nova
-          </button>
-        </div>
-      </section>
-
-      <div className="mt-5 flex gap-1 border-b border-coastal-line px-4" role="tablist" aria-label="Seções do perfil">
-        {tabs.map((item) => (
-          <button
-            key={item.id}
-            role="tab"
-            aria-selected={tab === item.id}
-            onClick={() => setTab(item.id)}
-            className={cn(
-              "relative flex-1 pb-3 font-display text-label-md font-bold transition-colors",
-              tab === item.id ? "text-guaiamu-blue" : "text-deep-navy/45 hover:text-deep-navy/70",
-            )}
-          >
-            {item.label}
-            {tab === item.id ? <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-guaiamu-blue" /> : null}
-          </button>
-        ))}
-      </div>
-
-      <section className="px-4 pt-4" role="tabpanel">
-        {tab === "diario" ? (
-          <div>
-            <div className="grid grid-cols-3 gap-2">
-              {JOURNAL.map((photo) => (
-                <button
-                  key={photo.title}
-                  onClick={() => showToast(`${photo.title} · ${photo.place}`)}
-                  className="relative aspect-square overflow-hidden rounded-xl bg-coastal-mist transition active:scale-95"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photo.image} alt={photo.title} className="h-full w-full object-cover" loading="lazy" />
-                  <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-deep-navy/85 to-transparent px-2 pb-1.5 pt-6 text-label-sm font-bold text-white">
-                    <Heart className="h-3 w-3 fill-current" />
-                    {formatNumber(photo.likes)}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div className="mt-4 space-y-3">
-              {journalPosts.map((post) => (
-                <div key={post.id} className="flex gap-3 rounded-2xl bg-white p-3 shadow-card ring-1 ring-deep-navy/5">
-                  <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-coastal-mist">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={post.image} alt={post.place} className="h-full w-full object-cover" loading="lazy" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-display text-label-lg font-bold text-deep-navy">{post.place}</p>
-                    <p className="line-clamp-2 text-body-sm text-deep-navy/60">{post.caption}</p>
-                    <span className="mt-1 flex items-center gap-1 text-label-sm text-coral">
-                      <Heart className="h-3 w-3 fill-current" />
-                      {formatNumber(post.likes)}
-                      <MessageCircle className="ml-2 h-3 w-3" />
-                      {post.comments}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        {tab === "salvos" ? (
-          <div className="space-y-3">
-            {savedExperiences.length === 0 ? (
-              <div className="rounded-card border border-dashed border-guaiamu-blue/30 bg-primary-soft/40 p-5 text-center">
-                <Bookmark className="mx-auto h-7 w-7 text-guaiamu-blue" />
-                <p className="mt-2 font-display text-headline-sm font-bold text-deep-navy">
-                  Sua lista de salvos está pronta
-                </p>
-                <p className="mt-1 text-body-sm text-deep-navy/60">
-                  Toque no coração dos passeios para guardar suas próximas aventuras aqui.
-                </p>
-                <Link href="/" className="guaiamu-primary mt-4 h-10 px-4 text-label-md">
-                  Explorar passeios
-                </Link>
-              </div>
-            ) : (
-              savedExperiences.map((experience) => (
-                <div key={experience.id} className="flex gap-3 rounded-2xl bg-white p-3 shadow-card ring-1 ring-deep-navy/5">
-                  <Link href={`/experience/${experience.id}`} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={experience.image} alt={experience.title} className="h-full w-full object-cover" />
-                  </Link>
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 font-display text-label-lg font-bold text-deep-navy">{experience.title}</p>
-                    <p className="text-label-sm text-deep-navy/55">{experience.location}</p>
-                  </div>
-                  <button
-                    aria-label="Remover dos salvos"
-                    onClick={() => toggleSave(experience.id)}
-                    className="self-start text-guaiamu-blue"
-                  >
-                    <Bookmark className="h-5 w-5 fill-current" />
-                  </button>
-                </div>
-              ))
-            )}
-            <p className="text-center text-label-sm text-deep-navy/45">
-              18 itens salvos no total, incluindo praias e guias.
-            </p>
-          </div>
-        ) : null}
-
-        {tab === "roteiros" ? (
-          <div className="space-y-3">
-            {EXPERIENCES.slice(0, 4).map((experience) => (
-              <Link
-                key={experience.id}
-                href={`/experience/${experience.id}`}
-                className="flex gap-3 rounded-2xl bg-white p-3 shadow-card ring-1 ring-deep-navy/5 transition hover:bg-coastal-mist"
+              <span
+                className={cn(
+                  "shrink-0 font-display text-label-sm font-bold",
+                  achievement.unlocked ? "text-green-ink" : "text-deep-navy/65",
+                )}
               >
-                <span className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-coastal-mist">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={experience.image} alt={experience.title} className="h-full w-full object-cover" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-label-lg font-bold text-deep-navy">{experience.title}</span>
-                  <span className="mt-0.5 block text-label-sm text-deep-navy/55">
-                    {experience.duration} · {experience.location}
-                  </span>
-                  <span className="mt-1 inline-flex items-center gap-1 font-display text-label-sm font-bold text-guaiamu-blue">
-                    <Camera className="h-3 w-3" />
-                    Ver roteiro completo
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        ) : null}
-      </section>
-
-      <section className="mx-4 mt-6 rounded-card bg-white p-4 shadow-card ring-1 ring-deep-navy/5">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <span className="guaiamu-kicker">Avaliações da viajante</span>
-            <h2 className="font-display text-headline-md font-bold text-deep-navy">Dicas &amp; Avaliações da Marina</h2>
-          </div>
-          <button
-            onClick={() => showToast("Todas as 6 avaliações serão exibidas em breve.")}
-            className="shrink-0 font-display text-label-md font-bold text-guaiamu-blue"
-          >
-            Ver todas (6)
-          </button>
-        </div>
-        <div className="mt-3 space-y-3">
-          <div className="rounded-2xl bg-coastal-mist p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-display text-label-md font-bold text-guaiamu-blue">Passeio de Lancha</span>
-              <Stars />
+                {achievement.unlocked ? "Desbloqueada" : "Bloqueada"}
+              </span>
             </div>
-            <p className="mt-1 font-display text-label-lg font-bold text-deep-navy">
-              Lancha Guaiamu Blue — Capitão Renan
-            </p>
-            <p className="mt-1 text-body-sm text-deep-navy/70">
-              “Melhor marinheiro de Angra! Respeita a vida marinha, levou a gente em enseadas sem multidão e ainda
-              preparou um ceviche a bordo.”
-            </p>
-            <p className="mt-2 flex items-center gap-1 text-label-sm text-mangrove-green">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              Verificado após expedição · Out 2024
-            </p>
-          </div>
-          <div className="rounded-2xl bg-coastal-mist p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-display text-label-md font-bold text-guaiamu-blue">Gastronomia Caiçara</span>
-              <Stars />
-            </div>
-            <p className="mt-1 font-display text-label-lg font-bold text-deep-navy">
-              Restaurante Flutuante do Céu
-            </p>
-            <p className="mt-1 text-body-sm text-deep-navy/70">
-              “Peixe na telha inesquecível após 4 horas de navegação. Vale a parada com o bote no trapiche flutuante ao
-              cair da tarde.”
-            </p>
-            <p className="mt-2 flex items-center gap-1 text-label-sm text-mangrove-green">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              Verificado após expedição · Set 2024
-            </p>
-          </div>
+          ))}
         </div>
       </section>
 
@@ -421,19 +658,17 @@ export default function ProfilePage() {
           <GuaiamuMascot pose="celebrating" size={64} label="Guaiamu companheiro de viagem" />
         </span>
         <div className="min-w-0 flex-1">
-          <span className="flex items-center gap-1 font-display text-label-sm font-bold uppercase tracking-wide text-coral">
+          <span className="flex items-center gap-1 font-display text-label-sm font-bold uppercase tracking-wide text-coral-ink">
             <Sparkles className="h-3.5 w-3.5" />
             Dica do Guaiamu
           </span>
           <p className="mt-1 text-body-sm leading-snug text-deep-navy/80">
-            Marina, você já explorou <strong className="font-display font-extrabold">65% das enseadas</strong> de Ilha
-            Grande! Que tal agendar a Fenda da Gipóia?
+            Você tem <strong className="font-display font-extrabold">{formatNumber(trip.length)} paradas</strong> no
+            roteiro, {formatNumber(saved.length)} lugares salvos e {formatNumber(myPosts.length)} histórias nesta
+            sessão. Que tal descobrir mais no mapa?
           </p>
-          <Link
-            href="/experience/expedicao-ilhas-secretas"
-            className="mt-1.5 inline-flex items-center gap-1 font-display text-label-md font-bold text-guaiamu-blue"
-          >
-            Descobrir novidades
+          <Link href="/map" className="mt-1.5 inline-flex items-center gap-1 font-display text-label-md font-bold text-guaiamu-blue">
+            Explorar mapa
             <Sparkles className="h-3.5 w-3.5" />
           </Link>
         </div>

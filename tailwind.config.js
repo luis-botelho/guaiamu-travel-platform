@@ -15,7 +15,9 @@ module.exports = {
         "ocean-blue": "#48C8F5",
         "warm-sand": "#FFF8E8",
         coral: "#FF875C",
+        "coral-ink": "#A93D15",
         "mangrove-green": "#38A878",
+        "green-ink": "#176B4B",
 
         // Tokens editoriais costeiros usados nas telas do Stitch
         primary: {
@@ -55,6 +57,7 @@ module.exports = {
         "on-secondary-container": "#075E4F",
       },
       fontFamily: {
+        // DM Sans é a fonte canônica de corpo; display apenas em títulos, preços e números.
         sans: ["DM Sans", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["Plus Jakarta Sans", "Inter", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],

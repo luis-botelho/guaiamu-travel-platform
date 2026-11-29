@@ -2,9 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Anchor,
   ArrowRight,
   BadgeCheck,
   Check,
@@ -17,13 +16,14 @@ import {
   Ship,
   Star,
   Waves,
+  X,
 } from "lucide-react";
 import {
+  CATEGORIES,
+  DEFAULT_FILTERS,
   GUIDES,
-  IMG,
   PLACES,
   SEARCH_SUGGESTIONS,
-  TRANSPORT_ROUTES,
   filterExperiences,
 } from "@/lib/data";
 import { useApp } from "@/app/providers";
@@ -58,7 +58,32 @@ function matchesQuery(term: string, values: Array<string | undefined>) {
   return words.length > 0 && words.every((word) => haystack.includes(word));
 }
 
+type SortMode = "relevancia" | "avaliacao" | "preco";
+
+const SORT_LABELS: Record<SortMode, string> = {
+  relevancia: "Relevância",
+  avaliacao: "Melhor avaliação",
+  preco: "Menor preço",
+};
+
+function relevanceScore(experience: Experience, term: string, guide: string) {
+  const title = normalize(experience.title);
+  const haystack = normalize(
+    [experience.title, experience.kicker, experience.location, experience.departure, experience.category, experience.vessel.name, guide].join(" "),
+  );
+
+  if (!term) return experience.rating * 10 + Math.min(experience.reviews, 300) / 100;
+
+  let score = 0;
+  if (title === term) score += 100;
+  else if (title.startsWith(term)) score += 60;
+  else if (title.includes(term)) score += 30;
+  if (haystack.includes(term)) score += 10;
+  return score + experience.rating;
+}
+
 function SearchView() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const query = searchParams.get("q") ?? "";
   const term = normalize(query.trim());
@@ -68,6 +93,7 @@ function SearchView() {
   const [view, setView] = React.useState<"lista" | "mapa">("lista");
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const [minRating, setMinRating] = React.useState(false);
+  const [sort, setSort] = React.useState<SortMode>("relevancia");
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
 
   const activeCategory = category === "todos" ? null : category;
@@ -95,6 +121,22 @@ function SearchView() {
     });
   }, [filters, activeCategory, minRating, term, guideName]);
 
+  const sortedExperiences = React.useMemo(() => {
+    const list = [...experiences];
+    if (sort === "avaliacao") {
+      return list.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+    }
+    if (sort === "preco") {
+      return list.sort((a, b) => a.price - b.price || b.rating - a.rating);
+    }
+    return list.sort(
+      (a, b) =>
+        relevanceScore(b, term, guideName(b)) - relevanceScore(a, term, guideName(a)) ||
+        b.rating - a.rating ||
+        b.reviews - a.reviews,
+    );
+  }, [experiences, sort, term, guideName]);
+
   const places = React.useMemo(
     () =>
       PLACES.filter((place: Place, index) => {
@@ -120,7 +162,7 @@ function SearchView() {
 
   const mapItems = React.useMemo<MapItem[]>(
     () => [
-      ...experiences.map((experience) => ({
+      ...sortedExperiences.map((experience) => ({
         id: experience.id,
         title: experience.title,
         subtitle: experience.location,
@@ -138,7 +180,7 @@ function SearchView() {
         kind: "lugar" as const,
       })),
     ],
-    [experiences, places],
+    [sortedExperiences, places],
   );
 
   const selectedItem = mapItems.find((item) => item.id === selectedId) ?? null;
@@ -151,11 +193,71 @@ function SearchView() {
     filters.amenities.length +
     (minRating ? 1 : 0);
 
+  type ActiveFilter = { id: string; label: string; clear: () => void };
+
+  const activeFilters: ActiveFilter[] = React.useMemo(() => {
+    const list: ActiveFilter[] = [];
+
+    if (query.trim()) {
+      list.push({
+        id: "busca",
+        label: `Busca: “${query.trim()}”`,
+        clear: () => router.replace("/search", { scroll: false }),
+      });
+    }
+    if (activeCategory) {
+      list.push({
+        id: "categoria",
+        label: `Categoria: ${CATEGORIES.find((item) => item.id === activeCategory)?.label ?? activeCategory}`,
+        clear: () => setCategory("todos"),
+      });
+    }
+    if (filters.maxPrice <= 250) {
+      list.push({
+        id: "preco",
+        label: `Até R$ ${filters.maxPrice}`,
+        clear: () => setFilters((current) => ({ ...current, maxPrice: DEFAULT_FILTERS.maxPrice })),
+      });
+    }
+    if (filters.engine !== "qualquer") {
+      list.push({
+        id: "motor",
+        label: `Motor: ${filters.engine === "bi-motor" ? "bi-motor" : "mono-motor"}`,
+        clear: () => setFilters((current) => ({ ...current, engine: "qualquer" })),
+      });
+    }
+    if (filters.departure !== "qualquer") {
+      list.push({
+        id: "embarque",
+        label: `Embarque: ${filters.departure}`,
+        clear: () => setFilters((current) => ({ ...current, departure: "qualquer" })),
+      });
+    }
+    filters.amenities.forEach((amenity) => {
+      list.push({
+        id: `item-${amenity}`,
+        label: amenity,
+        clear: () =>
+          setFilters((current) => ({
+            ...current,
+            amenities: current.amenities.filter((item) => item !== amenity),
+          })),
+      });
+    });
+    if (minRating) {
+      list.push({ id: "nota", label: "Nota 4.8+", clear: () => setMinRating(false) });
+    }
+
+    return list;
+  }, [query, router, activeCategory, filters, minRating, setFilters, setCategory, setMinRating]);
+
   const clearAll = () => {
     resetFilters();
     setMinRating(false);
     setCategory("todos");
     setSelectedId(null);
+    setSort("relevancia");
+    if (query) router.replace("/search", { scroll: false });
     showToast("Todos os filtros foram limpos.");
   };
 
@@ -206,8 +308,8 @@ function SearchView() {
     <div className="pb-8">
       <div className="space-y-3 px-4 pt-4">
         <div>
-          <span className="guaiamu-kicker">Costa Verde · Ilha Grande</span>
-          <h1 className="mt-0.5 font-display text-headline-md font-extrabold text-deep-navy">Busca avançada</h1>
+          <span className="guaiamu-kicker">Caderno de bordo · Baía da Ilha Grande</span>
+          <h1 className="mt-0.5 font-display text-headline-md font-extrabold text-deep-navy">Busca no caderno</h1>
         </div>
 
         <div className="flex items-center gap-2">
@@ -237,7 +339,7 @@ function SearchView() {
               aria-pressed={view === "lista"}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-display text-label-md font-bold transition",
-                view === "lista" ? "bg-guaiamu-blue text-white shadow-sm" : "text-deep-navy/60",
+                view === "lista" ? "bg-guaiamu-blue text-white shadow-sm" : "text-deep-navy/65",
               )}
             >
               <List className="h-4 w-4" />
@@ -248,16 +350,19 @@ function SearchView() {
               aria-pressed={view === "mapa"}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-display text-label-md font-bold transition",
-                view === "mapa" ? "bg-guaiamu-blue text-white shadow-sm" : "text-deep-navy/60",
+                view === "mapa" ? "bg-guaiamu-blue text-white shadow-sm" : "text-deep-navy/65",
               )}
             >
               <MapIcon className="h-4 w-4" />
               Mapa
             </button>
           </div>
-          <span className="flex items-center gap-1 rounded-full bg-secondary-container px-2.5 py-1 font-display text-label-sm font-bold text-on-secondary-container">
-            <Waves className="h-3.5 w-3.5" />
-            Mar calmo · 0.4m
+          <span
+            title="Exemplo ilustrativo; não é uma medição em tempo real"
+            className="flex items-center gap-1 rounded-full bg-secondary-container px-2.5 py-1 font-display text-label-sm font-bold text-on-secondary-container"
+          >
+            <Waves className="h-3.5 w-3.5" aria-hidden="true" />
+            Condição ilustrativa · 0,4 m
           </span>
         </div>
       </div>
@@ -285,63 +390,93 @@ function SearchView() {
           </button>
         ))}
         {activeFilterCount > 0 ? (
-          <button onClick={clearAll} className="guaiamu-chip border border-coral/40 text-label-sm text-coral">
+          <button onClick={clearAll} className="guaiamu-chip border border-coral/40 text-label-sm text-coral-ink">
             Limpar
           </button>
         ) : null}
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-2 px-4">
-        <p className="font-display text-label-md text-deep-navy/60">
+        <p className="font-display text-label-md text-deep-navy/65">
           {query ? (
             <>
-              Resultados para <strong className="text-deep-navy">“{query}”</strong>
+              Anotações para <strong className="text-deep-navy">“{query}”</strong>
             </>
           ) : (
-            "Explore as melhores opções do litoral"
+            "Guias, passeios e lugares anotados por quem navega"
           )}
         </p>
-        <button
-          onClick={() => showToast("Resultados ordenados por relevância Guaiamu.")}
-          className="font-display text-label-md font-bold text-guaiamu-blue hover:underline"
-        >
-          Relevância
-        </button>
+        <label className="flex shrink-0 items-center gap-1 font-display text-label-sm font-bold text-deep-navy/65">
+          Ordem
+          <select
+            value={sort}
+            onChange={(event) => setSort(event.target.value as SortMode)}
+            aria-describedby="ordem-resultados"
+            className="rounded-full border border-coastal-line bg-white px-2.5 py-1.5 font-display text-label-sm font-bold text-guaiamu-blue outline-none focus-visible:ring-2 focus-visible:ring-guaiamu-blue/25"
+          >
+            {(Object.keys(SORT_LABELS) as SortMode[]).map((mode) => (
+              <option key={mode} value={mode}>
+                {SORT_LABELS[mode]}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
+      <p id="ordem-resultados" className="mt-1 px-4 text-label-sm text-deep-navy/65">
+        {sort === "relevancia"
+          ? "Relevância: coincide com a busca, depois nota e avaliações."
+          : sort === "avaliacao"
+            ? "Maior nota primeiro; empatas desempatam por avaliações."
+            : "Menor preço primeiro; empatas desempatam por nota."}
+      </p>
 
       {!hasResults ? (
         <section className="mx-4 mt-5 flex flex-col items-center rounded-card bg-white px-6 py-10 text-center shadow-card ring-1 ring-deep-navy/5">
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-soft text-guaiamu-blue">
-            <GuaiamuMascot pose="confused" size={120} label="Guaiamu confuso com a busca" />
+            <GuaiamuMascot pose="confused" size={64} label="Guaiamu confuso com a busca" />
           </span>
-          <Compass className="mt-3 h-7 w-7 text-coral" />
-          <h2 className="mt-2 font-display text-headline-sm font-extrabold text-deep-navy">Eita, não encontramos esse lugar.</h2>
-          <p className="mt-1 max-w-xs text-body-sm leading-relaxed text-deep-navy/60">
-            Tente ajustar os filtros náuticos ou explore outras enseadas próximas no mapa.
+          <h2 className="mt-3 font-display text-headline-sm font-extrabold text-deep-navy">
+            Não achei essa enseada no caderno.
+          </h2>
+          <p className="mt-1 max-w-xs text-body-sm leading-relaxed text-deep-navy/70">
+            O termo não bateu com passeios, guias nem lugares da baía. Solte um filtro, tente outro nome ou abra o mapa
+            e navegue pelas figurinhas.
           </p>
-          <div className="mt-5 flex w-full flex-col gap-2">
-            <Link href="/map" className="guaiamu-primary w-full">
-              <MapIcon className="h-4 w-4" />
-              Explorar o mapa
-            </Link>
-            <button onClick={clearAll} className="guaiamu-secondary w-full">
-              <Filter className="h-4 w-4" />
-              Limpar todos os filtros
-            </button>
-          </div>
+          {activeFilters.length > 0 ? (
+            <div className="mt-4 flex w-full flex-wrap justify-center gap-2" aria-label="Filtros ativos">
+              {activeFilters.map((filter) => (
+                <button
+                  key={filter.id}
+                  onClick={filter.clear}
+                  aria-label={`Remover filtro ${filter.label}`}
+                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-coastal-line bg-coastal-mist px-3 py-1.5 font-display text-label-sm font-bold text-deep-navy/65 transition hover:border-coral hover:text-coral-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-guaiamu-blue"
+                >
+                  <span className="truncate">{filter.label}</span>
+                  <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <Link href="/map" className="guaiamu-primary mt-5 w-full">
+            <MapIcon className="h-4 w-4" aria-hidden="true" />
+            Explorar o mapa
+          </Link>
+          <p className="mt-4 text-label-sm text-deep-navy/65">
+            Ainda dá para chegar por três portos — Conceição, Angra e Mangaratiba.
+          </p>
         </section>
       ) : view === "lista" ? (
         <div className="mt-5 space-y-6 px-4">
-          {experiences.length > 0 ? (
+          {sortedExperiences.length > 0 ? (
             <section>
               <SectionHeader
-                kicker="Experiências verificadas"
-                title={`${experiences.length} passeios encontrados`}
+                kicker="Roteiros do caderno"
+                title={`${sortedExperiences.length} roteiros para seguir`}
                 actionLabel="Ver mapa"
                 onAction={() => setView("mapa")}
               />
               <div className="mt-3 space-y-3">
-                {experiences.map((experience) => (
+                {sortedExperiences.map((experience) => (
                   <ExperienceCard key={experience.id} experience={experience} />
                 ))}
               </div>
@@ -360,7 +495,7 @@ function SearchView() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-label-lg font-bold text-deep-navy">3 travessias oficiais</span>
-                  <span className="block truncate text-body-sm text-deep-navy/60">
+                  <span className="block truncate text-body-sm text-deep-navy/65">
                     Conceição, Angra e Mangaratiba · de 15 min a 2h
                   </span>
                 </span>
@@ -382,7 +517,7 @@ function SearchView() {
 
           {places.length > 0 ? (
             <section>
-              <SectionHeader kicker="Mesmo destino, outros modos de explorar" title="Lugares" />
+              <SectionHeader kicker="Pontos que aparecem nos relatos" title="Lugares" />
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {places.map((place) => (
                   <PlaceCard key={place.id} place={place} compact />
@@ -394,8 +529,8 @@ function SearchView() {
           {!term && !activeCategory ? (
             <section className="rounded-card bg-warm-sand p-4">
               <h2 className="flex items-center gap-1.5 font-display text-headline-sm font-bold text-deep-navy">
-                <BadgeCheck className="h-[18px] w-[18px] text-coral" />
-                Buscas populares
+                <BadgeCheck className="h-[18px] w-[18px] text-coral-ink" />
+                Anotações mais procuradas
               </h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {SEARCH_SUGGESTIONS.slice(0, 5).map((suggestion) => (
@@ -418,7 +553,7 @@ function SearchView() {
           </div>
 
           <div className="mt-3 flex items-center justify-between gap-2">
-            <p className="font-display text-label-md text-deep-navy/60">
+            <p className="font-display text-label-md text-deep-navy/65">
               {mapItems.length} resultados no mapa · toque para explorar
             </p>
             <Link href="/map" className="font-display text-label-md font-bold text-guaiamu-blue hover:underline">
@@ -438,7 +573,7 @@ function SearchView() {
                     : "border-coastal-line bg-white text-deep-navy/70",
                 )}
               >
-                {item.price ? <Star className="h-3.5 w-3.5 fill-coral text-coral" /> : <MapPin className="h-3.5 w-3.5 text-guaiamu-blue" />}
+                {item.price ? <Star className="h-3.5 w-3.5 fill-coral text-coral-ink" /> : <MapPin className="h-3.5 w-3.5 text-guaiamu-blue" />}
                 <span className="max-w-[150px] truncate">{item.title}</span>
                 {item.price ? <span>R$ {item.price}</span> : null}
               </button>
@@ -491,13 +626,6 @@ function SearchView() {
       </BottomSheet>
 
       <FilterSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
-
-      {!hasResults && term ? (
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-label-sm text-deep-navy/45">
-          <Anchor className="h-3.5 w-3.5" />
-          {TRANSPORT_ROUTES.length} portos de embarque podem ser o seu próximo destino.
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -506,7 +634,7 @@ export default function SearchPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2 text-deep-navy/60">
+        <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2 text-deep-navy/65">
           <Compass className="h-8 w-8 animate-pulse text-guaiamu-blue" />
           <p className="font-display text-label-md">Preparando sua busca...</p>
         </div>

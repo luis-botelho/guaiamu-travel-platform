@@ -18,7 +18,7 @@ export function Stars({
         <Star
           key={star}
           style={{ width: size, height: size }}
-          className={star <= Math.round(value) ? "fill-coral text-coral" : "text-deep-navy/20"}
+          className={star <= Math.round(value) ? "fill-coral-ink text-coral-ink" : "text-deep-navy/65"}
         />
       ))}
       {showValue ? <span className="ml-1 font-display text-label-sm font-bold text-deep-navy">{value.toFixed(1)}</span> : null}

@@ -42,9 +42,9 @@ const ICONS: Record<ItineraryEntry["icon"], React.ElementType> = {
 };
 
 const DAYS = [
-  { id: 1 as const, weekday: "Sex", date: "14 Nov", status: "Concluído" },
-  { id: 2 as const, weekday: "Sáb", date: "15 Nov", status: "Hoje · 5 paradas" },
-  { id: 3 as const, weekday: "Dom", date: "16 Nov", status: "Planejado" },
+  { id: 1 as const, weekday: "Sex", date: "14 Nov", status: "Exemplo" },
+  { id: 2 as const, weekday: "Sáb", date: "15 Nov", status: "Exemplo" },
+  { id: 3 as const, weekday: "Dom", date: "16 Nov", status: "Exemplo" },
 ];
 
 const SAVED_PLACES = [
@@ -71,7 +71,7 @@ export default function ItineraryPage() {
         <span className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-ocean-blue/20 blur-2xl" />
         <div className="relative flex items-start justify-between gap-2">
           <Badge tone="green" icon={<Sailboat className="h-3.5 w-3.5" />}>
-            Roteiro Náutico Ativo
+            Roteiro ilustrativo
           </Badge>
           <div className="flex items-center gap-1.5">
             <button
@@ -84,7 +84,7 @@ export default function ItineraryPage() {
             <button
               aria-label="Opções do roteiro"
               onClick={() => showToast("Roteiro salvo no seu Guaiamu.")}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-coastal-mist text-deep-navy/60 transition active:scale-95"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-coastal-mist text-deep-navy/70 transition active:scale-95"
             >
               <Compass className="h-4 w-4" />
             </button>
@@ -93,12 +93,12 @@ export default function ItineraryPage() {
 
         <div className="relative mt-3">
           <h1 className="font-display text-headline-lg font-extrabold tracking-tight text-deep-navy">Meu Roteiro</h1>
-          <p className="mt-0.5 font-display text-body-sm font-semibold text-guaiamu-blue">
-            Angra dos Reis &amp; Ilha Grande · 3 dias de sol
+          <p className="mt-0.5 text-body-sm font-semibold text-guaiamu-blue">
+            Exemplo: Angra dos Reis &amp; Ilha Grande · 3 dias de sol
           </p>
         </div>
 
-        <div className="relative mt-3 flex items-center justify-between text-body-sm text-deep-navy/60">
+        <div className="relative mt-3 flex items-center justify-between text-body-sm text-deep-navy/70">
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="h-4 w-4 text-guaiamu-blue" />
             14 a 16 de Novembro
@@ -115,8 +115,8 @@ export default function ItineraryPage() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-coral opacity-75" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-coral" />
             </span>
-            <p className="truncate text-body-sm text-deep-navy">
-              Próxima parada em <strong className="font-display font-extrabold text-coral">1h 45min</strong> · Embarque na Lancha
+            <p className="truncate text-body-sm text-deep-navy/70">
+              Roteiro de exemplo · embarque na Lancha Guaiamu Blue às 09:30
             </p>
           </div>
           <Clock3 className="h-4 w-4 shrink-0 text-guaiamu-blue" />
@@ -130,37 +130,38 @@ export default function ItineraryPage() {
             <Waves className="h-[18px] w-[18px] text-guaiamu-blue" />
             Condições do Mar &amp; Tempo
           </h2>
-          <Badge tone="green">Excelente</Badge>
+          <Badge tone="green">Exemplo</Badge>
         </div>
+        <p className="mt-1 text-body-sm text-deep-navy/70">Condições ilustrativas para a demonstração.</p>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
           <div className="rounded-xl bg-white/80 p-3 text-center">
-            <span className="flex items-center justify-center gap-1 font-display text-headline-sm font-extrabold text-coral">
+            <span className="flex items-center justify-center gap-1 font-display text-headline-sm font-extrabold text-coral-ink">
               <Thermometer className="h-4 w-4" />
               26°C
             </span>
-            <span className="mt-0.5 block font-display text-label-sm text-deep-navy/55">Água tropical</span>
+            <span className="mt-0.5 block text-label-sm text-deep-navy/70">Água tropical</span>
           </div>
           <div className="rounded-xl bg-white/80 p-3 text-center">
             <span className="flex items-center justify-center gap-1 font-display text-headline-sm font-extrabold text-guaiamu-blue">
               <Waves className="h-4 w-4" />
               0.4m
             </span>
-            <span className="mt-0.5 block font-display text-label-sm text-deep-navy/55">Mar calmo</span>
+            <span className="mt-0.5 block text-label-sm text-deep-navy/70">Mar calmo</span>
           </div>
           <div className="rounded-xl bg-white/80 p-3 text-center">
-            <span className="flex items-center justify-center gap-1 font-display text-headline-sm font-extrabold text-mangrove-green">
+            <span className="flex items-center justify-center gap-1 font-display text-headline-sm font-extrabold text-green-ink">
               <Wind className="h-4 w-4" />
               8 nós
             </span>
-            <span className="mt-0.5 block font-display text-label-sm text-deep-navy/55">Brisa Sul</span>
+            <span className="mt-0.5 block text-label-sm text-deep-navy/70">Brisa Sul</span>
           </div>
           <div className="rounded-xl bg-white/80 p-3 text-center">
             <span className="flex items-center justify-center gap-1 font-display text-headline-sm font-extrabold text-deep-navy">
               <Clock3 className="h-4 w-4" />
               14:20
             </span>
-            <span className="mt-0.5 block font-display text-label-sm text-deep-navy/55">Maré baixa</span>
+            <span className="mt-0.5 block text-label-sm text-deep-navy/70">Maré baixa</span>
           </div>
         </div>
 
@@ -169,7 +170,7 @@ export default function ItineraryPage() {
             <CircleCheck className="h-4 w-4 shrink-0 text-guaiamu-blue" />
             Perfeito para navegação e mergulho na baía!
           </p>
-          <span className="shrink-0 font-display text-label-sm text-deep-navy/45">08:15</span>
+          <span className="shrink-0 text-label-sm text-deep-navy/70">exemplo 08:15</span>
         </div>
       </section>
 
@@ -184,13 +185,13 @@ export default function ItineraryPage() {
               aria-pressed={active}
               className={cn(
                 "flex-1 rounded-lg px-1 py-2 text-center transition active:scale-[0.98]",
-                active ? "bg-guaiamu-blue text-white shadow-sm" : "text-deep-navy/60 hover:bg-white/70",
+                active ? "bg-guaiamu-blue text-white shadow-sm" : "text-deep-navy/70 hover:bg-white/70",
               )}
             >
-              <span className="block font-display text-label-md font-bold">
+              <span className="block text-label-md font-bold">
                 {option.weekday}, {option.date}
               </span>
-              <span className={cn("mt-0.5 block font-display text-label-sm", active ? "text-ocean-blue" : "text-deep-navy/45")}>
+              <span className={cn("mt-0.5 block text-label-sm", active ? "text-ocean-blue" : "text-deep-navy/70")}>
                 {option.status}
               </span>
             </button>
@@ -204,13 +205,13 @@ export default function ItineraryPage() {
           <GuaiamuMascot pose="explorer" size={64} label="Mascote Guaiamu explorador" />
         </div>
         <div className="min-w-0 flex-1">
-          <span className="font-display text-label-sm font-bold uppercase tracking-wide text-coral">Dica do Guaiamu</span>
+          <span className="text-label-sm font-bold uppercase tracking-wide text-coral-ink">Dica do Guaiamu</span>
           <p className="mt-1 text-body-sm leading-snug text-deep-navy/80">
-            Sua viagem está tomando forma! Próximo embarque na Lancha Guaiamu Blue às 09:30 no Cais de Santa Luzia. Não esquece o protetor biodegradável!
+            Exemplo: próximo embarque na Lancha Guaiamu Blue às 09:30 no Cais de Santa Luzia. Não esquece o protetor biodegradável!
           </p>
           <button
-            onClick={() => showToast("Bora lá! Seu próximo embarque é às 09:30.")}
-            className="mt-1.5 inline-flex items-center gap-1 font-display text-label-md font-bold text-guaiamu-blue hover:underline"
+            onClick={() => showToast("Exemplo: embarque às 09:30 no Cais de Santa Luzia.")}
+            className="mt-1.5 inline-flex items-center gap-1 text-label-md font-bold text-guaiamu-blue hover:underline"
           >
             Bora lá!
             <ArrowRight className="h-3.5 w-3.5" />
@@ -222,30 +223,30 @@ export default function ItineraryPage() {
       <section className="relative overflow-hidden rounded-card bg-white p-4 shadow-float ring-1 ring-coral/25">
         <span className="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full bg-coral/15 blur-2xl" />
         <div className="relative flex items-center justify-between gap-2">
-          <span className="font-display text-label-sm font-bold uppercase tracking-[0.12em] text-coral">Próxima parada · 09:30</span>
+          <span className="text-label-sm font-bold uppercase tracking-[0.12em] text-coral-ink">Exemplo de próxima parada · 09:30</span>
           <Badge tone="coral">Embarque Náutico</Badge>
         </div>
         <h2 className="relative mt-2 font-display text-headline-md font-extrabold text-deep-navy">{NEXT_STOP.title}</h2>
-        <p className="relative mt-1 flex items-center gap-1.5 text-body-sm text-deep-navy/60">
+        <p className="relative mt-1 flex items-center gap-1.5 text-body-sm text-deep-navy/70">
           <Anchor className="h-4 w-4 text-guaiamu-blue" />
           {NEXT_STOP.description}
         </p>
         <div className="relative mt-3 flex items-center justify-between rounded-xl bg-coastal-mist px-3 py-2.5">
           <div className="flex items-center gap-2">
-            <Clock3 className="h-[18px] w-[18px] text-coral" />
+            <Clock3 className="h-[18px] w-[18px] text-coral-ink" />
             <div>
-              <span className="block font-display text-label-md font-bold text-deep-navy">
-                {alarmOn ? "Lembrete ativado" : "Lembrete desativado"}
+              <span className="block text-label-md font-bold text-deep-navy">
+                {alarmOn ? "Lembrete ativado" : "Lembrete desativado"} · exemplo
               </span>
-              <span className="block text-label-sm text-deep-navy/55">Alerta sonoro definido para 08:45</span>
+              <span className="block text-label-sm text-deep-navy/70">Exemplo de alerta sonoro: 08:45</span>
             </div>
           </div>
           <button
             onClick={() => {
               setAlarmOn((current) => !current);
-              showToast(alarmOn ? "Lembrete desativado." : "Lembrete salvo para 08:45.");
+              showToast(alarmOn ? "Lembrete de exemplo desativado." : "Exemplo: lembrete salvo para 08:45.");
             }}
-            className="shrink-0 font-display text-label-md font-bold text-coral underline"
+            className="shrink-0 text-label-md font-bold text-coral-ink underline"
           >
             {alarmOn ? "Ajustar" : "Ativar"}
           </button>
@@ -278,8 +279,8 @@ export default function ItineraryPage() {
         {entries.length === 0 ? (
           <div className="rounded-card bg-white p-5 text-center shadow-card">
             <CalendarDays className="mx-auto h-8 w-8 text-guaiamu-blue" />
-            <p className="mt-2 font-display text-label-lg font-bold text-deep-navy">Dia livre para explorar</p>
-            <p className="mt-1 text-body-sm text-deep-navy/60">Que tal escolher entre os locais salvos logo abaixo?</p>
+            <p className="mt-2 text-label-lg font-bold text-deep-navy">Dia livre para explorar</p>
+            <p className="mt-1 text-body-sm text-deep-navy/70">Que tal escolher entre os locais salvos logo abaixo?</p>
           </div>
         ) : (
           <div className="relative space-y-3 pl-7">
@@ -309,14 +310,14 @@ export default function ItineraryPage() {
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className={cn("font-display text-label-sm font-bold uppercase tracking-wide", isNext ? "text-coral" : "text-guaiamu-blue")}>
+                      <span className={cn("text-label-sm font-bold uppercase tracking-wide", isNext ? "text-coral-ink" : "text-guaiamu-blue")}>
                         {entry.time}
                         {entry.endTime ? ` – ${entry.endTime}` : ""} · {entry.title}
                       </span>
-                      {isNext ? <Badge tone="coral">Próximo</Badge> : null}
+                      {isNext ? <Badge tone="coral">Exemplo</Badge> : null}
                     </div>
                     <h3 className="mt-1 font-display text-label-lg font-bold text-deep-navy">{entry.title}</h3>
-                    <p className="mt-0.5 flex items-start gap-1 text-body-sm text-deep-navy/60">
+                    <p className="mt-0.5 flex items-start gap-1 text-body-sm text-deep-navy/70">
                       <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-guaiamu-blue" />
                       {entry.description}
                     </p>
@@ -324,7 +325,7 @@ export default function ItineraryPage() {
                       <div className="mt-2 flex items-center gap-2 rounded-xl bg-coastal-mist p-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={IMG.lagoaAzul} alt="Lagoa Azul" className="h-12 w-16 shrink-0 rounded-lg object-cover" />
-                        <p className="text-body-sm text-deep-navy/65">Dica: leve câmera aquática para o snorkel.</p>
+                        <p className="text-body-sm text-deep-navy/70">Dica: leve câmera aquática para o snorkel.</p>
                       </div>
                     ) : null}
                   </article>
@@ -347,7 +348,7 @@ export default function ItineraryPage() {
         <button
           onClick={() => {
             setAlarmOn((current) => !current);
-            showToast(alarmOn ? "Alarme removido." : "Alarme definido para 08:45.");
+            showToast(alarmOn ? "Alarme de exemplo removido." : "Exemplo: alarme definido para 08:45.");
           }}
           className="guaiamu-secondary h-11 justify-center text-label-md"
         >
@@ -371,8 +372,8 @@ export default function ItineraryPage() {
         <span className="absolute inset-0 bg-gradient-to-t from-deep-navy/85 via-deep-navy/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
           <div>
-            <span className="font-display text-label-sm font-bold uppercase tracking-wider text-ocean-blue">Trajeto Náutico de Hoje</span>
-            <p className="font-display text-label-lg font-bold text-white">Cais Santa Luzia → Lagoa Azul → Gipóia</p>
+            <span className="text-label-sm font-bold uppercase tracking-wider text-ocean-blue">Trajeto Náutico de Exemplo</span>
+            <p className="text-label-lg font-bold text-white">Cais Santa Luzia → Lagoa Azul → Gipóia</p>
           </div>
           <Link
             href="/map"
@@ -396,11 +397,11 @@ export default function ItineraryPage() {
               <Bookmark className="h-[18px] w-[18px]" />
             </span>
             <span>
-              <span className="block font-display text-label-lg font-bold text-deep-navy">Locais Salvos para Amanhã</span>
-              <span className="block text-body-sm text-deep-navy/55">4 praias marcadas para Domingo, 16 Nov</span>
+              <span className="block text-label-lg font-bold text-deep-navy">Locais Salvos para o Roteiro</span>
+              <span className="block text-body-sm text-deep-navy/70">Exemplo: 4 praias sugeridas para o Domingo</span>
             </span>
           </span>
-          <ChevronRight className={cn("h-5 w-5 shrink-0 text-deep-navy/45 transition-transform", savedOpen && "rotate-90")} />
+          <ChevronRight className={cn("h-5 w-5 shrink-0 text-deep-navy/70 transition-transform", savedOpen && "rotate-90")} />
         </button>
 
         {savedOpen ? (
@@ -415,11 +416,11 @@ export default function ItineraryPage() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={spot.image} alt={spot.name} className="h-12 w-12 shrink-0 rounded-lg object-cover" />
                     <span className="min-w-0">
-                      <span className="flex items-center gap-1 truncate font-display text-label-md font-bold text-deep-navy">
+                      <span className="flex items-center gap-1 truncate text-label-md font-bold text-deep-navy">
                         {spot.name}
-                        {isBookmarked ? <Bookmark className="h-3 w-3 shrink-0 fill-coral text-coral" /> : null}
+                        {isBookmarked ? <Bookmark className="h-3 w-3 shrink-0 fill-coral-ink text-coral-ink" /> : null}
                       </span>
-                      <span className="block truncate text-label-sm text-deep-navy/55">
+                      <span className="block truncate text-label-sm text-deep-navy/70">
                         {spot.detail} · {place?.distance ?? "Ilha Grande"}
                       </span>
                     </span>
@@ -441,8 +442,8 @@ export default function ItineraryPage() {
         ) : null}
       </section>
 
-      <p className="text-center text-label-sm text-deep-navy/45">
-        Condições atualizadas hoje, 08:15 · Confirme os horários antes de embarcar.
+      <p className="text-center text-label-sm text-deep-navy/70">
+        Exemplo de condições e horários · Confirme com o operador antes de embarcar.
       </p>
     </div>
   );

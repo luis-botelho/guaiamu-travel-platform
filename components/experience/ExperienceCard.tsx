@@ -38,18 +38,18 @@ export function ExperienceCard({ experience }: { experience: Experience }) {
           </h3>
         </Link>
         <div className="mt-2 flex items-center gap-1.5 text-body-sm text-deep-navy/60">
-          <Star className="h-3.5 w-3.5 fill-coral text-coral" />
+          <Star className="h-3.5 w-3.5 fill-coral-ink text-coral-ink" />
           <span className="font-display font-bold text-deep-navy">{experience.rating.toFixed(2)}</span>
           <span>({experience.reviews})</span>
-          <span className="mx-1 text-deep-navy/25">•</span>
+          <span className="mx-1 text-deep-navy/65">•</span>
           <span className="truncate">Até {experience.vessel.capacity} pessoas</span>
         </div>
 
         <div className="mt-3 flex items-end justify-between gap-3 border-t border-coastal-line pt-3">
           <div>
-            <span className="block font-display text-label-sm text-deep-navy/50">A partir de</span>
+            <span className="block font-display text-label-sm text-deep-navy/65">A partir de</span>
             <span className="font-display text-headline-sm font-extrabold text-guaiamu-blue">{formatBRL(experience.price)}</span>
-            <span className="text-label-sm text-deep-navy/50"> / pessoa</span>
+            <span className="text-label-sm text-deep-navy/65"> / pessoa</span>
           </div>
           <Link
             href={`/experience/${experience.id}`}

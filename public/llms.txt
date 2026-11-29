@@ -1,0 +1,39 @@
+# Guaiamu
+
+> Guia náutico mobile-first para Angra dos Reis e Ilha Grande (Costa Verde, RJ).
+> Conteúdo de demonstração: preços, horários, Cadastur e selos são exemplos não validados.
+> Base canônica ativa: NEXT_PUBLIC_SITE_URL em metadata/canonical/JSON-LD/robots/sitemap;
+> na ausência dela, VERCEL_URL prefixada com https://; por fim, http://localhost:3000.
+
+## Documentação
+
+- [Guia completo para agentes](llms-full.txt): rotas, travessias, guias, comunidade, mapa e limites.
+- [Sitemap XML](sitemap.xml): URLs públicas com lastmod.
+- [robots.txt](robots.txt): crawl permitido; APIs e áreas privadas bloqueadas.
+
+## Rotas públicas
+
+- `/` — descoberta de passeios, busca e destaques.
+- `/map` — mapa com figurinhas clicáveis e camada Google opcional.
+- `/community` — cadernos da baía escritos por guias e estabelecimentos.
+- `/post/[id]` — artigo completo com autor, lugar no mapa e avaliações.
+- `/business/[id]` — perfil de restaurante, pousada ou comércio.
+- `/packages` — portfólio de serviços reserváveis.
+- `/experience/[id]` — detalhe do passeio, roteiro e valores.
+- `/guide/[id]` — perfil do guia e experiências relacionadas.
+- `/transport` — comparação das travessias até Vila do Abraão.
+- `/privacy` e `/terms` — privacidade e termos desta demonstração.
+
+## Fatos estáveis
+
+- Destino: Angra dos Reis e Ilha Grande, Baía da Ilha Grande, RJ, Brasil.
+- Travessias: Conceição de Jacareí (15–20 min, R$ 70), Angra dos Reis (25–40 min, a partir de R$ 60), Mangaratiba (1h40–2h, R$ 21,50).
+- Comunidade: posts ligados a um autor, a uma figurinha e a um ponto no mapa.
+- Guias e estabelecimentos: Cadastur e selos exibidos como número de exemplo — não validado.
+- Mapa: funciona sem chave externa; Google Maps/Places é opcional.
+- Sem backend obrigatório: dados curados locais; Supabase/PostGIS e Google Maps/Places são opcionais.
+- Cadastur, selos, preços e avaliações são exemplos de demonstração, não fatos verificados.
+
+## Estimativa de tokens
+
+- Aproximadamente 400 tokens (pt-BR, contagem heurística).

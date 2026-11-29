@@ -7,6 +7,7 @@ import type {
   Guide,
   ItineraryEntry,
   MapSticker,
+  MapStickerId,
   NauticalFilters,
   Place,
   Review,
@@ -104,15 +105,15 @@ export const EXPERIENCES: Experience[] = [
       amenities: ["Cooler com gelo", "Snorkel incluso", "Bluetooth", "Flutuadores", "Água mineral"],
       image: IMG.guaiamuBlue,
     },
-    badge: "Guia Verificado Cadastur",
-    badgeTone: "green",
+    badge: "Cadastur: exemplo não validado",
+    badgeTone: "blue",
     coordinates: [-44.716, -22.995],
     departure: "Cais de Santa Luzia",
     category: "lanchas",
     includes: [
       "Máscara e snorkel higienizados",
       "Cooler térmico grande com gelo filtrado",
-      "Colete salva-vidas homologado pela Marinha",
+      "Colete salva-vidas ilustrativo",
       "Água mineral gelada à vontade",
       "Flutuadores anatômicos tipo 'espaguete'",
     ],
@@ -125,7 +126,7 @@ export const EXPERIENCES: Experience[] = [
       { time: "14:30", title: "Praia do Dentista", description: "Areia finíssima e mar tranquilo estilo caribenho para relaxar antes do retorno." },
       { time: "15:30", title: "Retorno ao Cais Santa Luzia", description: "Desembarque com tempo para o cheirinho de terra e o pôr do sol na marina." },
     ],
-    safety: ["Cadastur Verificado", "Homologada Marinha", "Super Guia Local"],
+    safety: ["Cadastur: exemplo não validado", "Certificação ilustrativa", "Guia ilustrativo"],
   },
   {
     id: "botinas-snorkel",
@@ -148,12 +149,12 @@ export const EXPERIENCES: Experience[] = [
       amenities: ["Cooler com gelo", "Snorkel incluso", "Bluetooth"],
       image: IMG.guaiamuBlue,
     },
-    badge: "Mais Reservado",
+    badge: "Mais procurado · exemplo",
     badgeTone: "coral",
     coordinates: [-44.724, -23.008],
     departure: "Cais de Santa Luzia",
     category: "mergulho",
-    includes: ["Máscara e snorkel", "Coletes homologados", "Guia biólogo marinho"],
+    includes: ["Máscara e snorkel", "Coletes ilustrativos", "Guia biólogo marinho"],
     excludes: ["Almoço", "Transporte até o cais"],
     itinerary: [
       { time: "08:30", title: "Embarque", description: "Recebimento no cais e checagem dos equipamentos." },
@@ -161,7 +162,7 @@ export const EXPERIENCES: Experience[] = [
       { time: "10:45", title: "Parada para banho", description: "Águas cristalinas e tempo para fotos." },
       { time: "12:00", title: "Retorno", description: "Volta ao cais com lanche leve a bordo." },
     ],
-    safety: ["Cadastur Verificado", "Homologada Marinha", "Biólogo Marinho"],
+    safety: ["Cadastur: exemplo não validado", "Certificação ilustrativa", "Biólogo marinho (exemplo)"],
   },
   {
     id: "expedicao-ilhas-secretas",
@@ -184,12 +185,12 @@ export const EXPERIENCES: Experience[] = [
       amenities: ["Cooler com gelo", "Snorkel incluso", "Bluetooth", "Água mineral"],
       image: IMG.boatBow,
     },
-    badge: "Amanhã · 09:30",
+    badge: "Saída ilustrativa · 09:30",
     badgeTone: "blue",
     coordinates: [-44.678, -23.041],
     departure: "Cais de Santa Luzia",
     category: "lanchas",
-    includes: ["Snorkel com tartarugas", "Coletes homologados", "Almoço caiçara de frutos do mar"],
+    includes: ["Snorkel com tartarugas", "Coletes ilustrativos", "Almoço caiçara de frutos do mar"],
     excludes: ["Bebidas", "Taxa de turismo (quando vigente)"],
     itinerary: [
       { time: "09:30", title: "Embarque", description: "Cais de Santa Luzia com brief de segurança." },
@@ -197,7 +198,7 @@ export const EXPERIENCES: Experience[] = [
       { time: "12:00", title: "Ilha Botinas", description: "Snorkel com tartarugas em águas cristalinas." },
       { time: "13:30", title: "Almoço caiçara", description: "Frutos do mar frescos em restaurante flutuante." },
     ],
-    safety: ["Cadastur Ativo", "Marinha do Brasil", "Guia Nota 10 Guaiamu"],
+    safety: ["Cadastur: exemplo não validado", "Embarcação ilustrativa", "Guia ilustrativo"],
   },
   {
     id: "volta-completa-ilha-grande",
@@ -220,12 +221,12 @@ export const EXPERIENCES: Experience[] = [
       amenities: ["Cooler com gelo", "Snorkel incluso", "Bluetooth", "Flutuadores"],
       image: IMG.boatBow,
     },
-    badge: "Sábado · 08:00",
+    badge: "Saída ilustrativa · 08:00",
     badgeTone: "blue",
     coordinates: [-44.312, -23.104],
     departure: "Conceição de Jacareí",
     category: "lanchas",
-    includes: ["Snorkel incluso", "Marinheiro habilitado", "Parada em Aventureiro e Parnaioca"],
+    includes: ["Snorkel incluso", "Tripulação ilustrativa", "Parada em Aventureiro e Parnaioca"],
     excludes: ["Alimentação", "Taxa de turismo (quando vigente)"],
     itinerary: [
       { time: "08:00", title: "Embarque em Conceição de Jacareí", description: "Travessia inicial até a costa oeste da ilha." },
@@ -233,7 +234,7 @@ export const EXPERIENCES: Experience[] = [
       { time: "12:30", title: "Parnaioca", description: "Banho em águas remotas e almoço livre." },
       { time: "16:00", title: "Retorno", description: "Volta ao continente no fim da tarde." },
     ],
-    safety: ["Cadastur Ativo", "Marinha do Brasil", "Marinheiro Habilitado"],
+    safety: ["Cadastur: exemplo não validado", "Embarcação ilustrativa", "Tripulação ilustrativa"],
   },
   {
     id: "lagoa-azul-privativa",
@@ -256,7 +257,7 @@ export const EXPERIENCES: Experience[] = [
       amenities: ["Cooler com gelo", "Bluetooth"],
       image: IMG.speedboat,
     },
-    badge: "Mar calmo 26°C",
+    badge: "Mar calmo 26°C · exemplo",
     badgeTone: "blue",
     coordinates: [-44.697, -23.048],
     departure: "Conceição de Jacareí",
@@ -268,7 +269,7 @@ export const EXPERIENCES: Experience[] = [
       { time: "09:30", title: "Lagoa Azul", description: "Piscina natural com peixes tropicais." },
       { time: "12:00", title: "Retorno", description: "Volta ao cais." },
     ],
-    safety: ["Cadastur Verificado", "Homologada Marinha"],
+    safety: ["Cadastur: exemplo não validado", "Certificação ilustrativa"],
   },
   {
     id: "dentista-sunset",
@@ -294,14 +295,14 @@ export const EXPERIENCES: Experience[] = [
     coordinates: [-44.651, -23.026],
     departure: "Cais de Santa Luzia",
     category: "lanchas",
-    includes: ["Drinks tropicais", "Coletes homologados"],
+    includes: ["Drinks tropicais", "Coletes ilustrativos"],
     excludes: ["Transporte até o cais"],
     itinerary: [
       { time: "16:30", title: "Embarque", description: "Saída do cais no fim da tarde." },
       { time: "17:15", title: "Praia do Dentista", description: "Banho e drinks no pôr do sol." },
       { time: "19:00", title: "Retorno", description: "Volta com a marina iluminada." },
     ],
-    safety: ["Cadastur Verificado", "Homologada Marinha"],
+    safety: ["Cadastur: exemplo não validado", "Certificação ilustrativa"],
   },
 ];
 
@@ -318,8 +319,8 @@ export const GUIDES: Guide[] = [
     reviews: 312,
     years: 14,
     languages: ["Português (Nativo)", "Inglês (Fluente)", "Espanhol"],
-    badges: ["Nativo de Ilha Grande", "Cadastur Ativo", "Marinha do Brasil", "Guia Nota 10 Guaiamu"],
-    cadastur: "19.482.012/0001",
+    badges: ["Nativo de Ilha Grande (exemplo)", "Cadastur: exemplo não validado", "Embarcação ilustrativa", "Guia ilustrativo"],
+    cadastur: "exemplo não validado",
     location: "Vila do Abraão · Ilha Grande",
   },
   {
@@ -334,8 +335,8 @@ export const GUIDES: Guide[] = [
     reviews: 210,
     years: 12,
     languages: ["Português (Nativo)", "Inglês"],
-    badges: ["Nativo", "Cadastur Verificado", "Super Guia Local"],
-    cadastur: "19.034.821",
+    badges: ["Nativo (exemplo)", "Cadastur: exemplo não validado", "Guia ilustrativo"],
+    cadastur: "exemplo não validado",
     location: "Angra dos Reis · Cais Santa Luzia",
   },
   {
@@ -350,8 +351,8 @@ export const GUIDES: Guide[] = [
     reviews: 88,
     years: 10,
     languages: ["Português (Nativo)", "Inglês"],
-    badges: ["Nativo", "Cadastur Ativo"],
-    cadastur: "20.118.004",
+    badges: ["Nativo (exemplo)", "Cadastur: exemplo não validado"],
+    cadastur: "exemplo não validado",
     location: "Conceição de Jacareí",
   },
   {
@@ -366,8 +367,8 @@ export const GUIDES: Guide[] = [
     reviews: 64,
     years: 6,
     languages: ["Português (Nativo)", "Inglês", "Francês"],
-    badges: ["Ecoturismo", "Cadastur Ativo"],
-    cadastur: "18.772.310",
+    badges: ["Ecoturismo (exemplo)", "Cadastur: exemplo não validado"],
+    cadastur: "exemplo não validado",
     location: "Ilha Grande",
   },
 ];
@@ -388,50 +389,50 @@ export const TRANSPORT_ROUTES: TransportRoute[] = [
     origin: "Conceição de Jacareí",
     destination: "Vila do Abraão",
     mode: "Flexboat",
-    operator: "Objetivo Tour · Doce Mar · Ilha Grande Náutica",
+    operator: "Operador ilustrativo · flexboat",
     duration: "15 a 20 min",
     price: 70,
     departures: ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30"],
     pier: "Cais de Conceição",
     note: "Cais de Conceição • Distância náutica mais curta até a ilha",
     image: IMG.speedboat,
-    verifiedAt: "Hoje, 08:15",
+    verifiedAt: "exemplo",
   },
   {
     id: "angra",
     origin: "Angra dos Reis",
     destination: "Vila do Abraão",
     mode: "Barca",
-    operator: "Flexboats e escunas locais",
+    operator: "Operador ilustrativo · barca",
     duration: "25 a 40 min",
     price: 60,
     departures: ["07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00"],
     pier: "Cais de Santa Luzia",
     note: "Cais de Santa Luzia • Estacionamento e Rodoviária de Angra",
     image: IMG.guaiamuBlue,
-    verifiedAt: "Hoje, 08:20",
+    verifiedAt: "exemplo",
   },
   {
     id: "mangaratiba",
     origin: "Mangaratiba",
     destination: "Vila do Abraão",
     mode: "Barca",
-    operator: "CCR Barcas",
+    operator: "Operador ilustrativo · travessia pública",
     duration: "1h40 a 2h00",
     price: 21.5,
     departures: ["08:00", "22:00 (sextas)"],
     pier: "Cais Central de Mangaratiba",
     note: "Cais Central de Mangaratiba • Travessia pública tradicional",
     image: IMG.transportMap,
-    verifiedAt: "Ontem, 17:40",
+    verifiedAt: "exemplo",
   },
 ];
 
 export const SOCIAL_POSTS: SocialPost[] = [
   {
     id: "post-lopes",
-    author: "marina.viaja",
-    handle: "@marina.viaja",
+    author: "marina.viaja (exemplo)",
+    handle: "@marina.viaja · ilustrativo",
     avatar: IMG.travelerMarina,
     place: "Lopes Mendes, Ilha Grande",
     image: IMG.lopesMendesAerial,
@@ -442,8 +443,8 @@ export const SOCIAL_POSTS: SocialPost[] = [
   },
   {
     id: "post-renan",
-    author: "Capitão Renan Silva",
-    handle: "capitao.renan",
+    author: "Capitão Renan Silva (exemplo)",
+    handle: "capitao.renan · ilustrativo",
     avatar: IMG.captainRenan,
     place: "Enseada de Palmas",
     image: IMG.enseadaPalmas,
@@ -468,8 +469,8 @@ export const SOCIAL_POSTS: SocialPost[] = [
   },
   {
     id: "post-sabores",
-    author: "sabores.caiçaras",
-    handle: "sabores.caiçaras",
+    author: "sabores.caiçaras (exemplo)",
+    handle: "sabores.caiçaras · ilustrativo",
     avatar: IMG.foodCaiçara,
     place: "Flutuante do Céu · Saco do Céu, Ilha Grande",
     image: IMG.fishTelha,
@@ -484,7 +485,7 @@ export const ITINERARY: ItineraryEntry[] = [
   { id: "it-1", day: 1, time: "08:30", endTime: "09:00", title: "Café da Manhã na Pousada do Canto", description: "Vila do Abraão, Ilha Grande", icon: "coffee", place: "Vila do Abraão" },
   { id: "it-2", day: 2, time: "09:30", endTime: "15:30", title: "Lancha ‘Guaiamu Blue’", description: "Cais de Santa Luzia · Capitão Renan Silva", icon: "boat", place: "Cais de Santa Luzia" },
   { id: "it-3", day: 2, time: "11:00", endTime: "12:30", title: "Snorkel na Lagoa Azul", description: "Aquário natural de águas esmeralda · Duração 1h30", icon: "anchor", place: "Lagoa Azul" },
-  { id: "it-4", day: 2, time: "13:30", endTime: "15:00", title: "Almoço no Canto das Canoas", description: "Restaurante Flutuante · Mesa Panorâmica Reservada", icon: "utensils", place: "Saco do Céu" },
+  { id: "it-4", day: 2, time: "13:30", endTime: "15:00", title: "Almoço no Canto das Canoas", description: "Restaurante flutuante · mesa panorâmica de exemplo", icon: "utensils", place: "Saco do Céu" },
   { id: "it-5", day: 2, time: "15:30", endTime: "17:30", title: "Pôr do Sol na Praia do Dentista", description: "Ilha da Gipóia · Banho de mar e drinks tropicais", icon: "sun", place: "Praia do Dentista" },
   { id: "it-6", day: 2, time: "18:00", title: "Retorno à Marina de Angra", description: "Desembarque e descanso no lounge", icon: "moon" },
 ];
@@ -493,14 +494,14 @@ export const DASHBOARD = {
   metrics: [
     { label: "Visualizações do Perfil", value: "3.420", delta: "+18%", icon: "eye" },
     { label: "Viajantes Interessados", value: "148", delta: "Em alta", icon: "heart" },
-    { label: "Experiências Ativas", value: "4", delta: "Ao vivo", icon: "compass" },
-    { label: "Mensagens no Chat", value: "6 não lidas", delta: "12 min resp.", icon: "message" },
+    { label: "Experiências Ativas", value: "4", delta: "Exemplo", icon: "compass" },
+    { label: "Mensagens no Chat", value: "6 não lidas", delta: "Exemplo", icon: "message" },
   ],
   documents: [
-    { title: "Identidade & Antecedentes", detail: "Verificado em 12/01/2025", status: "Aprovado", tone: "green" },
-    { title: "Cadastur Guia Regional", detail: "Nº 19.482.012/0001 • Válido até Dez/2026", status: "Ativo", tone: "green" },
-    { title: "Homologação da Lancha Marinha", detail: "Guaiamu Blue • Capitania dos Portos nº 382-A", status: "Vistoriada", tone: "green" },
-    { title: "Seguro Passageiros APP", detail: "Vence em 15 dias", status: "Renovar", tone: "coral" },
+    {
+      title: "Documentos ilustrativos — não validados",
+      detail: "Identidade, cadastro, embarcação e seguro aparecem apenas como exemplo nesta vitrine local.",
+    },
   ],
 } as const;
 
@@ -515,6 +516,123 @@ export const SEARCH_SUGGESTIONS = [
 ];
 
 /** Comunidade: criadores, artigos, pacotes, avaliações e figurinhas do mapa. */
+
+/** Autor local canônico: identidade deste dispositivo, sem perfil público nem selo de verificação. */
+export const LOCAL_AUTHOR = {
+  id: "voce",
+  name: "Você",
+  handle: "@voce",
+  avatar: IMG.avatar,
+} as const;
+
+export const LOCAL_AUTHOR_ID = LOCAL_AUTHOR.id;
+export const LOCAL_POST_COORDINATES: [number, number] = [-44.697, -23.048];
+export const LOCAL_VILLAGE_COORDINATES: [number, number] = [-44.731, -22.972];
+/** Ponto amplo da baía para publicações sem coordenada exata — não representa um lugar específico. */
+export const LOCAL_GENERAL_COORDINATES: [number, number] = [-44.68, -23.025];
+
+const MAP_STICKER_IDS: MapStickerId[] = [
+  "guaiamu",
+  "gaivota",
+  "tartaruga",
+  "barco",
+  "restaurante",
+  "guia",
+  "tesouro",
+  "recife",
+  "lua",
+];
+
+/** ID estável mesmo quando crypto.randomUUID não está disponível. */
+export function createLocalId(prefix: string): string {
+  const uuid =
+    typeof globalThis.crypto !== "undefined" && typeof globalThis.crypto.randomUUID === "function"
+      ? globalThis.crypto.randomUUID()
+      : undefined;
+  return uuid ? `${prefix}-${uuid}` : `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function validCoordinates(value: unknown, fallback: [number, number]): [number, number] {
+  if (
+    Array.isArray(value) &&
+    value.length === 2 &&
+    value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
+  ) {
+    return [value[0] as number, value[1] as number];
+  }
+  return fallback;
+}
+
+function validSticker(value: unknown): MapStickerId {
+  return MAP_STICKER_IDS.includes(value as MapStickerId) ? (value as MapStickerId) : "guaiamu";
+}
+
+function stringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
+}
+
+/** Normaliza posts lidos de `guaiamu.myPosts`: a origem do armazenamento define a autoria local,
+ * mesmo quando um registro antigo traz `authorId` emprestado de um guia ou estabelecimento. */
+export function normalizeLocalPost(value: unknown): CommunityPost | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Partial<CommunityPost>;
+  if (typeof raw.id !== "string" || !raw.id || typeof raw.title !== "string") return null;
+
+  return {
+    id: raw.id,
+    title: raw.title,
+    subtitle: typeof raw.subtitle === "string" ? raw.subtitle : "História salva neste navegador",
+    excerpt: typeof raw.excerpt === "string" ? raw.excerpt : "",
+    body: stringArray(raw.body),
+    category: raw.category ?? "dica",
+    // A origem do registro é a prova de autoria: não confiar em campos antigos emprestados.
+    authorId: LOCAL_AUTHOR.id,
+    authorName: LOCAL_AUTHOR.name,
+    authorAvatar: LOCAL_AUTHOR.avatar,
+    // Valor legado exigido pelo tipo; não representa perfil de guia neste registro.
+    authorKind: "guia",
+    publishedAt: typeof raw.publishedAt === "string" ? raw.publishedAt : new Date().toISOString().slice(0, 10),
+    readMinutes: typeof raw.readMinutes === "number" ? raw.readMinutes : 2,
+    cover: typeof raw.cover === "string" && raw.cover ? raw.cover : IMG.hiddenCove,
+    coordinates: validCoordinates(raw.coordinates, LOCAL_POST_COORDINATES),
+    sticker: validSticker(raw.sticker),
+    placeName: typeof raw.placeName === "string" && raw.placeName ? raw.placeName : "Ilha Grande",
+    placeId: typeof raw.placeId === "string" ? raw.placeId : undefined,
+    tags: stringArray(raw.tags),
+    likes: typeof raw.likes === "number" ? raw.likes : 0,
+    comments: typeof raw.comments === "number" ? raw.comments : 0,
+    // Autor local nunca herda vínculo com guia/estabelecimento do catálogo.
+    linkedGuideId: undefined,
+    linkedExperienceId: undefined,
+    linkedCreatorId: undefined,
+  };
+}
+
+/** Normaliza pacotes lidos de `guaiamu.myPackages`: a origem do storage define o autor local. */
+export function normalizeLocalPackage(value: unknown): ServicePackage | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Partial<ServicePackage>;
+  if (typeof raw.id !== "string" || !raw.id || typeof raw.title !== "string") return null;
+  const reviews = typeof raw.reviews === "number" && raw.reviews > 0 ? raw.reviews : 0;
+
+  return {
+    id: raw.id,
+    creatorId: LOCAL_AUTHOR.id,
+    title: raw.title,
+    summary: typeof raw.summary === "string" ? raw.summary : "",
+    price: typeof raw.price === "number" && raw.price > 0 ? raw.price : 100,
+    duration: typeof raw.duration === "string" ? raw.duration : "4h",
+    groupSize: typeof raw.groupSize === "string" ? raw.groupSize : "até 6 pessoas",
+    includes: stringArray(raw.includes),
+    highlights: stringArray(raw.highlights),
+    image: typeof raw.image === "string" && raw.image ? raw.image : IMG.hiddenCove,
+    coordinates: validCoordinates(raw.coordinates, LOCAL_POST_COORDINATES),
+    rating: reviews > 0 && typeof raw.rating === "number" ? raw.rating : 0,
+    reviews,
+    badge: "Só neste navegador",
+  };
+}
+
 export const CREATORS: Creator[] = [
   {
     id: "guia-renan",
@@ -529,8 +647,8 @@ export const CREATORS: Creator[] = [
     coordinates: [-44.716, -22.995],
     rating: 4.98,
     reviews: 312,
-    verified: true,
-    badges: ["Cadastur", "Biólogo Marinho", "Nativo de Ilha Grande"],
+    verified: false,
+    badges: ["Cadastur: exemplo não validado", "Biólogo marinho (exemplo)", "Nativo de Ilha Grande (exemplo)"],
     guideId: "capitao-renan",
     whatsapp: "5524999990000",
   },
@@ -547,8 +665,8 @@ export const CREATORS: Creator[] = [
     coordinates: [-44.697, -23.048],
     rating: 4.97,
     reviews: 64,
-    verified: true,
-    badges: ["Cadastur", "Ecoturismo", "Ciência"],
+    verified: false,
+    badges: ["Cadastur: exemplo não validado", "Ecoturismo (exemplo)", "Ciência (exemplo)"],
     guideId: "mariana-biologa",
   },
   {
@@ -564,8 +682,8 @@ export const CREATORS: Creator[] = [
     coordinates: [-44.724, -23.008],
     rating: 4.98,
     reviews: 210,
-    verified: true,
-    badges: ["Cadastur", "Nativo", "Super Guia Local"],
+    verified: false,
+    badges: ["Cadastur: exemplo não validado", "Nativo (exemplo)", "Guia ilustrativo"],
     guideId: "capitao-marcelo",
   },
   {
@@ -581,8 +699,8 @@ export const CREATORS: Creator[] = [
     coordinates: [-44.665, -23.072],
     rating: 4.9,
     reviews: 184,
-    verified: true,
-    badges: ["Comida Caiçara", "Peixe do Dia"],
+    verified: false,
+    badges: ["Comida Caiçara (exemplo)", "Peixe do Dia (exemplo)"],
     category: "gastronomia",
   },
   {
@@ -598,8 +716,8 @@ export const CREATORS: Creator[] = [
     coordinates: [-44.731, -22.972],
     rating: 4.8,
     reviews: 96,
-    verified: true,
-    badges: ["Pequena e Familiar", "Café da Manhã"],
+    verified: false,
+    badges: ["Pequena e Familiar (exemplo)", "Café da Manhã (exemplo)"],
     category: "pousadas",
   },
   {
@@ -833,14 +951,14 @@ export const REVIEWS: Review[] = [
     id: "rev-1",
     targetId: "guia-renan",
     targetType: "guia",
-    author: "Camila Fernandes",
-    avatar: IMG.travelerMarina,
+    author: "Camila Fernandes (exemplo)",
+    avatar: IMG.travelerAvatar,
     rating: 5,
     criteria: { pontualidade: 5, seguranca: 5, comunicacao: 5, experiencia: 5 },
     text: "Chegou antes da hora combinada e ainda ajustou o roteiro por causa do vento. Vimos tartaruga na Lagoa Azul e o almoço no Canto das Canoas foi o melhor da viagem.",
     date: "2026-11-20",
     helpful: 24,
-    verifiedPurchase: true,
+    verifiedPurchase: false,
     response: {
       text: "Obrigado, Camila! O mar combinou com a gente naquele dia. Volte quando a manga estiver madura!",
       date: "2026-11-21",
@@ -850,53 +968,53 @@ export const REVIEWS: Review[] = [
     id: "rev-2",
     targetId: "guia-renan",
     targetType: "guia",
-    author: "Thomas Weber",
-    avatar: IMG.travelerAvatar,
+    author: "Thomas Weber (exemplo)",
+    avatar: IMG.avatar,
     rating: 5,
     criteria: { pontualidade: 5, seguranca: 5, comunicacao: 4, experiencia: 5 },
     text: "Renan explicou tudo em inglês com uma paciência enorme. Small group, no rush, and the water was crystal clear. Highly recommended.",
     date: "2026-11-12",
     helpful: 18,
-    verifiedPurchase: true,
+    verifiedPurchase: false,
   },
   {
     id: "rev-3",
     targetId: "rest-canto-caiçara",
     targetType: "estabelecimento",
-    author: "Juliana Prado",
+    author: "Juliana Prado (exemplo)",
     avatar: IMG.avatar,
     rating: 5,
     criteria: { atendimento: 5, localizacao: 5, experiencia: 5 },
     text: "Peixe fresco, mesa na beira do deque e a Dona Marlene ainda nos contou a história da ilha. Voltaremos com certeza.",
     date: "2026-11-16",
     helpful: 31,
-    verifiedPurchase: true,
+    verifiedPurchase: false,
   },
   {
     id: "rev-4",
     targetId: "guia-mariana",
     targetType: "guia",
-    author: "Rafael Costa",
-    avatar: IMG.guideThiago,
+    author: "Rafael Costa (exemplo)",
+    avatar: IMG.travelerAvatar,
     rating: 5,
     criteria: { seguranca: 5, comunicacao: 5, experiencia: 5 },
     text: "Minha filha de 7 anos não queria mais sair da água. Mariana transformou uma simples observação de tartaruga numa aula que ela ainda conta para a avó.",
     date: "2026-11-09",
     helpful: 27,
-    verifiedPurchase: true,
+    verifiedPurchase: false,
   },
   {
     id: "rev-5",
     targetId: "pousada-vento-bom",
     targetType: "estabelecimento",
-    author: "Ana Beatriz",
+    author: "Ana Beatriz (exemplo)",
     avatar: IMG.travelerMarina,
     rating: 4,
     criteria: { atendimento: 5, localizacao: 4, experiencia: 4 },
     text: "Pousada simples e muito limpa. A caminhada com mala é curta, mas existe uma subida — vale perguntar antes. O café da manhã salva o dia.",
     date: "2026-10-30",
     helpful: 12,
-    verifiedPurchase: true,
+    verifiedPurchase: false,
     response: {
       text: "Obrigada pelo aviso, Ana! Passamos a oferecer ajuda com a mala no check-in.",
       date: "2026-11-01",
@@ -906,20 +1024,20 @@ export const REVIEWS: Review[] = [
     id: "rev-6",
     targetId: "pkg-lagoa-azul-sunrise",
     targetType: "pacote",
-    author: "Lucas Mineiro",
-    avatar: IMG.captainMarcelo,
+    author: "Lucas Mineiro (exemplo)",
+    avatar: IMG.avatar,
     rating: 5,
     criteria: { pontualidade: 5, seguranca: 5, experiencia: 5 },
     text: "O grupo pequeno faz toda a diferença. Ancoramos antes de todo mundo e a água parecia uma piscina.",
     date: "2026-11-22",
     helpful: 9,
-    verifiedPurchase: true,
+    verifiedPurchase: false,
   },
 ];
 
 export const MAP_STICKERS: MapSticker[] = [
-  { id: "sticker-lagoa", sticker: "tartaruga", label: "Lagoa Azul", description: "Piscina natural e tartarugas curiosas antes das 11h.", coordinates: [-44.697, -23.048], targetId: "post-lagoa-azul-antes-das-onze", targetType: "post" },
-  { id: "sticker-renan", sticker: "guia", label: "Capitão Renan", description: "Guia Cadastur, biólogo e comandante da Guaiamu Blue.", coordinates: [-44.716, -22.995], targetId: "guia-renan", targetType: "guia" },
+  { id: "sticker-lagoa", sticker: "tartaruga", label: "Lagoa Azul", description: "Piscina natural e tartarugas curiosas antes das 11h.", coordinates: [-44.697, -23.048], targetId: "lagoa-azul-antes-das-onze", targetType: "post" },
+  { id: "sticker-renan", sticker: "guia", label: "Capitão Renan", description: "Guia ilustrativo, biólogo de exemplo e comandante da lancha ilustrativa.", coordinates: [-44.716, -22.995], targetId: "guia-renan", targetType: "guia" },
   { id: "sticker-canoas", sticker: "restaurante", label: "Canto das Canoas", description: "Peixe do dia e almoço caiçara no Saco do Céu.", coordinates: [-44.665, -23.072], targetId: "rest-canto-caiçara", targetType: "estabelecimento" },
   { id: "sticker-dentista", sticker: "recife", label: "Praia do Dentista", description: "Água calma, coral e o melhor pôr do sol da baía.", coordinates: [-44.651, -23.026], targetId: "praia-do-dentista", targetType: "experiencia" },
   { id: "sticker-botinas", sticker: "gaivota", label: "Ilhas Botinas", description: "Dois ilhéus gêmeos que viraram cartão-postal.", coordinates: [-44.724, -23.008], targetId: "ilhas-botinas", targetType: "experiencia" },
@@ -930,30 +1048,49 @@ export const MAP_STICKERS: MapSticker[] = [
 ];
 
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: "ach-lagoa", title: "Guia da Lagoa Azul", description: "Comandou 50 saídas com avaliação acima de 4,9.", icon: "turtle", earnedBy: ["guia-renan"] },
-  { id: "ach-caiçara", title: "Caiçara do Ano", description: "Recebeu 100 elogios da comunidade pela cozinha local.", icon: "utensils", earnedBy: ["rest-canto-caiçara"] },
-  { id: "ach-365", title: "Aventureiro 365 Ilhas", description: "Completou um ano navegando com a comunidade Guaiamu.", icon: "anchor", earnedBy: ["guia-marcelo"] },
-  { id: "ach-ciencia", title: " Ciência com Afeto", description: "Levou 500 crianças a conhecer a vida marinha.", icon: "sparkles", earnedBy: ["guia-mariana"] },
+  { id: "ach-lagoa", title: "Guia da Lagoa Azul", description: "Exemplo: comandou 50 saídas com avaliação acima de 4,9.", icon: "turtle", earnedBy: ["guia-renan"] },
+  { id: "ach-caiçara", title: "Caiçara do Ano", description: "Exemplo: recebeu 100 elogios da comunidade pela cozinha local.", icon: "utensils", earnedBy: ["rest-canto-caiçara"] },
+  { id: "ach-365", title: "Aventureiro 365 Ilhas", description: "Exemplo: completou um ano navegando com a comunidade Guaiamu.", icon: "anchor", earnedBy: ["guia-marcelo"] },
+  { id: "ach-ciencia", title: "Ciência com Afeto", description: "Exemplo: levou 500 crianças a conhecer a vida marinha.", icon: "sparkles", earnedBy: ["guia-mariana"] },
 ];
 
+function normalizeLookupId(value: string): string {
+  let decoded = value;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const next = decodeURIComponent(decoded);
+      if (next === decoded) break;
+      decoded = next;
+    } catch {
+      break;
+    }
+  }
+  return decoded.normalize("NFC");
+}
+
+function findById<T extends { id: string }>(items: readonly T[], id: string): T | undefined {
+  const needle = normalizeLookupId(id);
+  return items.find((item) => normalizeLookupId(item.id) === needle);
+}
+
 export function getExperience(id: string): Experience | undefined {
-  return EXPERIENCES.find((item) => item.id === id);
+  return findById(EXPERIENCES, id);
 }
 
 export function getGuide(id: string): Guide | undefined {
-  return GUIDES.find((item) => item.id === id);
+  return findById(GUIDES, id);
 }
 
 export function getCreator(id: string): Creator | undefined {
-  return CREATORS.find((item) => item.id === id);
+  return findById(CREATORS, id);
 }
 
 export function getPost(id: string): CommunityPost | undefined {
-  return POSTS.find((item) => item.id === id);
+  return findById(POSTS, id);
 }
 
 export function getPackage(id: string): ServicePackage | undefined {
-  return PACKAGES.find((item) => item.id === id);
+  return findById(PACKAGES, id);
 }
 
 export function getReviewsFor(targetId: string): Review[] {

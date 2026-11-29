@@ -22,8 +22,8 @@ export function GuideCard({ guide }: { guide: Guide }) {
           </span>
         </div>
         <p className="mt-0.5 truncate text-body-sm text-deep-navy/60">{guide.specialty}</p>
-        <div className="mt-1 flex items-center gap-1 text-label-sm text-deep-navy/55">
-          <Star className="h-3 w-3 fill-coral text-coral" />
+        <div className="mt-1 flex items-center gap-1 text-label-sm text-deep-navy/65">
+          <Star className="h-3 w-3 fill-coral-ink text-coral-ink" />
           <span className="font-bold text-deep-navy">{guide.rating.toFixed(1)}</span>
           <span>· {guide.years} anos guiando</span>
         </div>

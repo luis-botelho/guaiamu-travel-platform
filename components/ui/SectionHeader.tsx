@@ -19,12 +19,12 @@ export function SectionHeader({
 }) {
   const action = actionLabel ? (
     actionHref ? (
-      <Link href={actionHref} className="inline-flex items-center gap-0.5 font-display text-label-md font-bold text-guaiamu-blue hover:underline">
+      <Link href={actionHref} className="inline-flex items-center gap-0.5 text-label-md font-bold text-guaiamu-blue hover:underline">
         {actionLabel}
         <ChevronRight className="h-4 w-4" />
       </Link>
     ) : (
-      <button onClick={onAction} className="inline-flex items-center gap-0.5 font-display text-label-md font-bold text-guaiamu-blue hover:underline">
+      <button onClick={onAction} className="inline-flex items-center gap-0.5 text-label-md font-bold text-guaiamu-blue hover:underline">
         {actionLabel}
         <ChevronRight className="h-4 w-4" />
       </button>
