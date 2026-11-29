@@ -1,0 +1,68 @@
+name: Deploy (GitHub Pages)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      STATIC_EXPORT: "1"
+      NEXT_PUBLIC_SITE_URL: "https://luis-botelho.github.io/guaiamu-travel-platform"
+      NEXT_PUBLIC_SUPABASE_URL: ""
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
+      NEXT_PUBLIC_MAPBOX_TOKEN: ""
+      NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # A convenção opengraph-image não é exportável e duplicaria o basePath no OG.
+      - name: Remove dynamic OG images do build estático
+        run: |
+          mkdir -p /tmp/guaiamu-og
+          mv app/opengraph-image.tsx /tmp/guaiamu-og/root.tsx
+          mv "app/post/[id]/opengraph-image.tsx" /tmp/guaiamu-og/post.tsx
+
+      - name: Build estático
+        run: npm run build
+
+      - name: Prepara artefato do Pages
+        run: touch out/.nojekyll
+
+      - name: Upload do artefato
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

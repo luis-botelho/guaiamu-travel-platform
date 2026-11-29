@@ -14,7 +14,10 @@ function normalizedOrigin(value: string | undefined, addHttps: boolean): string 
       : trimmed;
 
   try {
-    return new URL(candidate).origin;
+    const url = new URL(candidate);
+    // Preserva o subcaminho do GitHub Pages (ex.: /guaiamu-travel-platform) nos canonicals.
+    const path = addHttps ? "" : url.pathname.replace(/\/$/, "");
+    return `${url.origin}${path}`;
   } catch {
     return null;
   }
