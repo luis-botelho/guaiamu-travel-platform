@@ -1,0 +1,75 @@
+# Guaiamu — guia completo para agentes e mecanismos de resposta
+
+Atualizado em: 2026-11-29
+Idioma: pt-BR
+Base canônica ativa: NEXT_PUBLIC_SITE_URL, aplicada de forma compartilhada em metadataBase/canonical, JSON-LD, robots.txt e sitemap.xml; na ausência dela, VERCEL_URL prefixada com https://; por fim, http://localhost:3000. helper único: lib/routeParams.ts (siteUrl).
+Natureza: aplicação de demonstração. Preços, horários, números Cadastur, selos e avaliações são dados curados de exemplo, não validados por autoridade externa.
+
+## 1. O que é o Guaiamu
+
+O Guaiamu é um guia náutico mobile-first para descobrir passeios de lancha, praias, guias locais, travessias e histórias da comunidade em Angra dos Reis e na Ilha Grande, na Costa Verde do Rio de Janeiro. A aplicação funciona sem backend: os dados vêm do catálogo local versionado. Supabase/PostGIS e Google Maps/Places são integrações opcionais.
+
+O produto é organizado em torno de um ciclo simples: uma história publicada na comunidade escolhe uma figurinha e um ponto no mapa; o leitor abre o artigo, conhece o autor, avalia e segue para o mapa ou para um serviço relacionado.
+
+## 2. Rotas públicas e conteúdo
+
+- `/` — descoberta, busca rápida, categorias e destaques.
+- `/map` — mapa náutico interativo com figurinhas clicáveis; modal com história, guia ou estabelecimento; alternância para Google Maps quando há chave.
+- `/community` — feed de cadernos com filtros por categoria e compositor local de histórias.
+- `/post/[id]` — artigo editorial com autor, data, tempo de leitura, lugar no mapa, avaliações e pacote relacionado.
+- `/business/[id]` — perfil de restaurante, pousada ou comércio com histórias, serviços e avaliações.
+- `/packages` — portfólio de serviços com valores, duração, grupo e sacola local.
+- `/experience/[id]` — detalhe do passeio: galeria, preço por pessoa, duração, embarque, roteiro, inclusões e segurança.
+- `/guide/[id]` — perfil do guia: biografia, especialidade, anos de experiência, idiomas, experiências e histórias.
+- `/transport` — comparação das travessias até a Vila do Abraão.
+
+Páginas informativas públicas: `/privacy` e `/terms` (também no sitemap).
+Áreas não indexáveis: `/profile`, `/messages`, `/business/dashboard`, `/business/claim`, `/business/claim/success` e `/api/*`.
+
+## 3. Travessias para a Vila do Abraão
+
+| Origem | Cais | Modalidade | Duração | Valor de referência |
+| --- | --- | --- | --- | --- |
+| Conceição de Jacareí | Cais de Conceição | Flexboat | 15 a 20 min | R$ 70 por pessoa |
+| Angra dos Reis | Cais de Santa Luzia | Flexboat/escuna | 25 a 40 min | a partir de R$ 60 por pessoa |
+| Mangaratiba | Cais Central de Mangaratiba | Barca (CCR Barcas) | 1h40 a 2h00 | R$ 21,50 por pessoa |
+
+Valores e horários exibidos no aplicativo são de demonstração e devem ser confirmados com o operador antes da viagem.
+
+## 4. Guias do catálogo
+
+- Capitão Renan Silva — biólogo marinho e mergulhador; 14 anos de experiência; Vila do Abraão; Cadastur: número de exemplo — não validado.
+- Capitão Marcelo — comandante nativo da Baía da Ilha Grande; 12 anos; Cais de Santa Luzia, Angra dos Reis; Cadastur: número de exemplo — não validado.
+- Capitão Thiago — especialista em enseadas secretas; 10 anos; Conceição de Jacareí; Cadastur: número de exemplo — não validado.
+- Mariana Bióloga — bióloga marinha e guia de ecoturismo; 6 anos; Ilha Grande; Cadastur: número de exemplo — não validado.
+
+As notas e contagens de avaliação presentes nas telas pertencem ao catálogo de demonstração. Contatos de WhatsApp de terceiros não devem ser reproduzidos: onde existiam, foram substituídos por "contato de exemplo".
+
+## 5. Comunidade, mapa e figurinhas
+
+- Cinco histórias de exemplo cobrem roteiro, gastronomia, mar e vida, história e dicas de hospedagem.
+- Cada história tem autor, categoria, data, tempo estimado de leitura, ponto geográfico e uma figurinha: guaiamu, gaivota, tartaruga, barco, restaurante, guia, tesouro, recife ou lua.
+- O mapa usa nove figurinhas e seis criadores (três guias, um restaurante, uma pousada e um comércio).
+- Há quatro pacotes de serviço e seis experiências com roteiro passo a passo.
+- Pontos conhecidos: Lagoa Azul, Ilhas Botinas, Praia do Dentista, Lopes Mendes, Praia do Aventureiro, Praia Grande e Saco do Céu.
+
+## 6. Dados estruturados e descoberta por agentes
+
+- JSON-LD com WebSite/SearchAction, BreadcrumbList, Person para guias, TouristTrip para experiências e LocalBusiness/Restaurant/LodgingBusiness/Store para estabelecimentos.
+- TouristTrip usa `disambiguatingDescription` para declarar a demonstração; não há nó Offer com preço/vendedor, nem AggregateRating inventado: preços e avaliações da tela são ilustrativos.
+- `sitemap.xml` lista apenas rotas públicas com `lastmod` (inclui `/privacy` e `/terms`); `robots.txt` permite crawlers de citação e bloqueia APIs e áreas privadas.
+- Imagens OpenGraph são geradas em `/opengraph-image` e `/post/[id]/opengraph-image`; para post salvo apenas no navegador, o card é neutro ("História salva neste navegador").
+- Estes arquivos `llms.txt` e `llms-full.txt` são estáticos e servem como resumo legível por máquina.
+
+## 7. Limites e honestidade da demo
+
+- Nenhum número Cadastur, selo da Marinha, capitania ou credencial deve ser tratado como verificado.
+- Preços, durações, condições do mar e disponibilidade são ilustrativos.
+- Reservas, curtidas, follows, avaliações e histórias publicadas usam estado local; não representam transações reais.
+- Não há backend obrigatório: o catálogo local versionado basta para rodar a aplicação; Supabase/PostGIS e Google Maps/Places são integrações opcionais.
+- Nenhuma credencial, Cadastur, selo, preço ou avaliação exibido deve ser citado como verificado; são exemplos da demonstração.
+- Para produção, substituir os dados por fontes oficiais, validar credenciais e configurar NEXT_PUBLIC_SITE_URL com o domínio definitivo.
+
+## Estimativa de tokens
+
+- Aproximadamente 1.250 tokens (pt-BR, contagem heurística).

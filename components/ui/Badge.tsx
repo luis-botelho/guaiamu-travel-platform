@@ -8,8 +8,8 @@ const tones: Record<Tone, string> = {
   navy: "bg-deep-navy text-white",
   ocean: "bg-ocean-blue/20 text-guaiamu-blue",
   sand: "bg-warm-sand text-deep-navy",
-  coral: "bg-coral text-white",
-  green: "bg-mangrove-green text-white",
+  coral: "bg-coral text-deep-navy",
+  green: "bg-mangrove-green text-deep-navy",
   glass: "bg-white/90 text-deep-navy backdrop-blur-md shadow-sm",
 };
 
@@ -27,7 +27,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-display text-label-sm font-bold leading-none",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-label-sm font-bold leading-none",
         tones[tone],
         className,
       )}

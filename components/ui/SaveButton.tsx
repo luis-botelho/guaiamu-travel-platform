@@ -29,9 +29,9 @@ export function SaveButton({
         toggleSave(id);
       }}
       className={cn(
-        "flex items-center justify-center rounded-full bg-deep-navy/40 text-white backdrop-blur-md transition-all active:scale-90",
-        variant === "heart" ? "h-9 w-9" : "h-8 w-8",
-        active && "bg-white text-coral",
+        "flex items-center justify-center rounded-full bg-deep-navy/40 text-white backdrop-blur-md transition-all active:scale-90 focus-visible:ring-2 focus-visible:ring-guaiamu-blue",
+        variant === "heart" ? "h-11 w-11" : "h-11 w-11",
+        active && "bg-white text-coral-ink",
         className,
       )}
     >

@@ -52,7 +52,7 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="font-display text-headline-sm font-extrabold text-deep-navy">{results} roteiros</p>
-            <p className="text-label-sm text-deep-navy/55">disponíveis hoje</p>
+            <p className="text-label-sm text-deep-navy/70">na demonstração</p>
           </div>
           <Button
             fullWidth
@@ -68,11 +68,11 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
       }
     >
       <div className="mb-4 flex items-center gap-3 rounded-2xl bg-warm-sand p-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-coral">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-coral-ink">
           <Sailboat className="h-5 w-5" />
         </span>
         <p className="text-body-sm text-deep-navy/80">
-          <strong className="font-display font-bold">Dica do Capitão Guaiamu:</strong> lanchas que saem do Cais de Santa Luzia até as 09:30 pegam mar espelhado na Lagoa Azul!
+          <strong className="font-bold">Dica do Guaiamu:</strong> lanchas que saem do Cais de Santa Luzia até as 09:30 pegam mar espelhado na Lagoa Azul! Condição ilustrativa.
         </p>
       </div>
 
@@ -83,14 +83,16 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
             return (
               <button
                 key={option.label}
+                type="button"
+                aria-pressed={active}
                 onClick={() => setFilters((current) => ({ ...current, feetRange: option.value }))}
                 className={cn(
                   "rounded-xl border p-3 text-left transition active:scale-[0.98]",
                   active ? "border-guaiamu-blue bg-primary-soft" : "border-coastal-line bg-white",
                 )}
               >
-                <span className="block font-display text-label-lg font-bold text-deep-navy">{option.label}</span>
-                <span className="block text-label-sm text-deep-navy/55">{option.note}</span>
+                <span className="block text-label-lg font-bold text-deep-navy">{option.label}</span>
+                <span className="block text-label-sm text-deep-navy/70">{option.note}</span>
               </button>
             );
           })}
@@ -102,8 +104,10 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
           {ENGINES.map((option) => (
             <button
               key={option.value}
+              type="button"
+              aria-pressed={filters.engine === option.value}
               onClick={() => setFilters((current) => ({ ...current, engine: option.value }))}
-              className={cn("guaiamu-chip border", filters.engine === option.value ? "border-guaiamu-blue bg-guaiamu-blue text-white" : "border-coastal-line bg-white text-deep-navy/65")}
+              className={cn("guaiamu-chip border", filters.engine === option.value ? "border-guaiamu-blue bg-guaiamu-blue text-white" : "border-coastal-line bg-white text-deep-navy/70")}
             >
               {option.label}
             </button>
@@ -116,6 +120,8 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
           {DEPARTURES.map((option) => (
             <button
               key={option.value}
+              type="button"
+              aria-pressed={filters.departure === option.value}
               onClick={() => setFilters((current) => ({ ...current, departure: option.value }))}
               className={cn(
                 "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition",
@@ -126,8 +132,8 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
                 {filters.departure === option.value ? <Check className="h-3 w-3" /> : null}
               </span>
               <span>
-                <span className="block font-display text-label-lg font-bold text-deep-navy">{option.label}</span>
-                <span className="block text-label-sm text-deep-navy/55">{option.note}</span>
+                <span className="block text-label-lg font-bold text-deep-navy">{option.label}</span>
+                <span className="block text-label-sm text-deep-navy/70">{option.note}</span>
               </span>
             </button>
           ))}
@@ -139,7 +145,7 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
           <span className="font-display text-headline-sm font-extrabold text-guaiamu-blue">
             Até R$ {filters.maxPrice}
           </span>
-          <span className="text-label-sm text-deep-navy/55">por pessoa</span>
+          <span className="text-label-sm text-deep-navy/70">por pessoa</span>
         </div>
         <input
           type="range"
@@ -151,7 +157,7 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
           aria-label="Preço máximo por pessoa"
           className="mt-2 w-full accent-guaiamu-blue"
         />
-        <div className="mt-1 flex justify-between font-display text-label-sm text-deep-navy/45">
+        <div className="mt-1 flex justify-between font-display text-label-sm text-deep-navy/70">
           <span>R$ 80</span>
           <span>R$ 400+</span>
         </div>
@@ -164,10 +170,12 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
             return (
               <button
                 key={amenity}
+                type="button"
+                aria-pressed={active}
                 onClick={() => toggleAmenity(amenity)}
                 className={cn(
                   "guaiamu-chip border text-label-sm",
-                  active ? "border-mangrove-green bg-secondary-container text-on-secondary-container" : "border-coastal-line bg-white text-deep-navy/60",
+                  active ? "border-mangrove-green bg-secondary-container text-on-secondary-container" : "border-coastal-line bg-white text-deep-navy/70",
                 )}
               >
                 {active ? <Check className="h-3 w-3" /> : null}
@@ -178,7 +186,7 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
         </div>
       </FilterGroup>
 
-      <button onClick={resetFilters} className="mt-2 w-full rounded-xl border border-dashed border-coral/40 py-3 font-display text-label-md font-bold text-coral transition hover:bg-coral/5">
+      <button type="button" onClick={resetFilters} className="mt-2 w-full rounded-xl border border-dashed border-coral/40 py-3 text-label-md font-bold text-coral-ink transition hover:bg-coral/5">
         Limpar todos os filtros
       </button>
     </BottomSheet>

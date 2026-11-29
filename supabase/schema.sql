@@ -227,7 +227,8 @@ create policy itineraries_own on itineraries for all
 
 create table if not exists creators (
   id           text primary key,
-  kind         text not null check (kind in ('guia', 'restaurante', 'pousada', 'comercio')),
+  -- 'operador' também existe em CreatorKind (lib/types.ts); constraint nomeada abaixo.
+  kind         text not null,
   name         text not null,
   handle       text,
   tagline      text,
@@ -279,6 +280,7 @@ create table if not exists community_posts (
   linked_experience_id text,
   linked_creator_id  text,
   linked_package_id  text,
+  place_id           text,
   created_at         timestamptz not null default now(),
   updated_at         timestamptz not null default now()
 );
@@ -338,6 +340,7 @@ create table if not exists map_stickers (
   lng         double precision not null,
   target_id   text,
   target_type text,
+  place_id    text,
   active      boolean not null default true
 );
 
@@ -355,6 +358,53 @@ create table if not exists post_likes (
   created_at timestamptz not null default now(),
   primary key (post_id, user_id)
 );
+
+-- ---------- ADAPTAÇÃO IDEMPOTENTE DE INSTALAÇÕES JÁ EXISTENTES ----------
+-- As definições acima valem para bancos novos; os comandos abaixo cobrem quem
+-- já executou uma versão anterior deste arquivo (expand-and-contract sem delete).
+alter table community_posts add column if not exists place_id text;
+alter table map_stickers    add column if not exists place_id text;
+alter table reviews         alter column author_id set default auth.uid()::text;
+
+-- Unions de lib/types.ts espelhadas como checks nomeados (troca segura em reexecução).
+alter table creators drop constraint if exists creators_kind_check;
+alter table creators add constraint creators_kind_check
+  check (kind in ('guia', 'restaurante', 'pousada', 'comercio', 'operador'));
+
+alter table creators drop constraint if exists creators_category_check;
+alter table creators add constraint creators_category_check
+  check (category is null or category in ('lanchas', 'praias', 'gastronomia', 'pousadas', 'trilhas', 'mergulho'));
+
+alter table community_posts drop constraint if exists community_posts_category_check;
+alter table community_posts add constraint community_posts_category_check
+  check (category in ('roteiro', 'dica', 'historia', 'gastronomia', 'nautica', 'curiosidade'));
+
+alter table community_posts drop constraint if exists community_posts_sticker_check;
+alter table community_posts add constraint community_posts_sticker_check
+  check (sticker is null or sticker in ('guaiamu', 'gaivota', 'tartaruga', 'barco', 'restaurante', 'guia', 'tesouro', 'recife', 'lua'));
+
+alter table map_stickers drop constraint if exists map_stickers_sticker_check;
+alter table map_stickers add constraint map_stickers_sticker_check
+  check (sticker in ('guaiamu', 'gaivota', 'tartaruga', 'barco', 'restaurante', 'guia', 'tesouro', 'recife', 'lua'));
+
+alter table map_stickers drop constraint if exists map_stickers_target_type_check;
+alter table map_stickers add constraint map_stickers_target_type_check
+  check (target_type is null or target_type in ('guia', 'estabelecimento', 'experiencia', 'post'));
+
+-- ---------- ÍNDICES: creator_id / target_id / created_at ----------
+-- community_posts.author_id é o "creator_id" das histórias.
+create index if not exists creators_created_at_idx on creators (created_at desc);
+create index if not exists community_posts_author_created_idx on community_posts (author_id, created_at desc);
+create index if not exists community_posts_linked_creator_idx on community_posts (linked_creator_id) where linked_creator_id is not null;
+create index if not exists community_posts_created_at_idx on community_posts (created_at desc);
+create index if not exists service_packages_creator_created_idx on service_packages (creator_id, created_at desc);
+create index if not exists service_packages_created_at_idx on service_packages (created_at desc);
+create index if not exists reviews_target_created_idx on reviews (target_id, target_type, created_at desc);
+create index if not exists reviews_author_created_idx on reviews (author_id, created_at desc);
+create index if not exists reviews_created_at_idx on reviews (created_at desc);
+create index if not exists map_stickers_target_idx on map_stickers (target_id) where target_id is not null;
+create index if not exists achievements_earned_by_gin on achievements using gin (earned_by);
+create index if not exists post_likes_created_at_idx on post_likes (created_at desc);
 
 -- Habilita RLS nas novas tabelas
 alter table creators         enable row level security;
@@ -393,20 +443,21 @@ create policy service_packages_manage_own on service_packages for all
   using (exists (select 1 from creators c where c.id = creator_id and c.owner_id = auth.uid()::text))
   with check (exists (select 1 from creators c where c.id = creator_id and c.owner_id = auth.uid()::text));
 
+-- author_id tem default auth.uid()::text; exigi-lo aqui fecha o insert anônimo
+-- que a regra anterior permitia (author_id is null).
 drop policy if exists reviews_insert_own on reviews;
 create policy reviews_insert_own on reviews for insert
-  with check (author_id is null or author_id = auth.uid()::text);
+  with check (auth.role() = 'authenticated' and author_id = auth.uid()::text);
 drop policy if exists reviews_update_own on reviews;
 create policy reviews_update_own on reviews for update
-  using (author_id = auth.uid()::text) with check (author_id = auth.uid()::text);
+  using (auth.role() = 'authenticated' and author_id = auth.uid()::text)
+  with check (auth.role() = 'authenticated' and author_id = auth.uid()::text);
 
+-- Figurinhas e conquistas são curadoria: sem política de escrita para
+-- anon/authenticated. Service role (server-side) e SQL editor continuam podendo
+-- gravar; nenhum fluxo de login é criado por aqui.
 drop policy if exists map_stickers_manage_authenticated on map_stickers;
-create policy map_stickers_manage_authenticated on map_stickers for all
-  using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
-
 drop policy if exists achievements_manage_authenticated on achievements;
-create policy achievements_manage_authenticated on achievements for all
-  using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
 
 drop policy if exists post_likes_own on post_likes;
 create policy post_likes_own on post_likes for all

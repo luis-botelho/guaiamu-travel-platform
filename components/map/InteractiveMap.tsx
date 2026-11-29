@@ -25,6 +25,10 @@ const BOUNDS = { minLng: -44.79, maxLng: -44.24, minLat: -23.14, maxLat: -22.92 
 const CENTER: [number, number] = [-44.68, -23.025];
 const MAP_STYLES = ["mapbox://styles/mapbox/outdoors-v12", "mapbox://styles/mapbox/satellite-streets-v12"];
 
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function percent(coordinates: [number, number]) {
   const [lng, lat] = coordinates;
   const x = ((lng - BOUNDS.minLng) / (BOUNDS.maxLng - BOUNDS.minLng)) * 100;
@@ -56,6 +60,8 @@ export function InteractiveMap({
   const [zoom, setZoom] = React.useState(1);
   const [satellite, setSatellite] = React.useState(false);
   const [styleIndex, setStyleIndex] = React.useState(0);
+  const [hasUserLocation, setHasUserLocation] = React.useState(false);
+  const locationLabel = hasUserLocation ? "Minha localização" : "Centralizar mapa";
 
   React.useEffect(() => {
     onSelectRef.current = onSelect;
@@ -112,7 +118,15 @@ export function InteractiveMap({
   React.useEffect(() => {
     if (!selectedId || !mapRef.current) return;
     const item = items.find((item) => item.id === selectedId);
-    if (item) mapRef.current.flyTo({ center: item.coordinates, zoom: 12, essential: true, duration: 900 });
+    if (item) {
+      const reduce = prefersReducedMotion();
+      mapRef.current.flyTo({
+        center: item.coordinates,
+        zoom: 12,
+        essential: !reduce,
+        duration: reduce ? 0 : 900,
+      });
+    }
   }, [selectedId, items]);
 
   const changeZoom = (delta: number) => {
@@ -124,9 +138,36 @@ export function InteractiveMap({
     }
   };
 
+  const centerFallback = () => {
+    if (mapRef.current) {
+      const reduce = prefersReducedMotion();
+      mapRef.current.flyTo({ center: CENTER, zoom: 11, essential: !reduce, duration: reduce ? 0 : 900 });
+    } else {
+      setZoom(1);
+    }
+  };
+
   const locate = () => {
-    if (mapRef.current) mapRef.current.flyTo({ center: CENTER, zoom: 11, essential: true });
-    else setZoom(1);
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      centerFallback();
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setHasUserLocation(true);
+        if (mapRef.current) {
+          const reduce = prefersReducedMotion();
+          mapRef.current.flyTo({
+            center: [coords.longitude, coords.latitude],
+            zoom: 11,
+            essential: !reduce,
+            duration: reduce ? 0 : 900,
+          });
+        }
+      },
+      () => centerFallback(),
+      { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 },
+    );
   };
 
   const cycleLayers = () => {
@@ -192,7 +233,7 @@ export function InteractiveMap({
                     active ? "scale-110" : "hover:scale-105",
                   )}
                 >
-                  <span className={cn("relative flex items-center gap-1.5 rounded-full px-2 py-1.5 font-display text-label-sm font-bold shadow-float", active ? "bg-guaiamu-blue text-white" : "bg-white text-deep-navy")}>
+                  <span className={cn("relative flex items-center gap-1.5 rounded-full px-2 py-1.5 text-label-sm font-bold shadow-float", active ? "bg-guaiamu-blue text-white" : "bg-white text-deep-navy")}>
                     {active ? <span className="absolute inset-0 animate-ping rounded-full bg-guaiamu-blue/60" /> : null}
                     <span className="relative flex items-center gap-1.5">
                       {item.sticker ? <MapStickerIcon sticker={item.sticker} size={26} label={`Figurinha ${item.title}`} /> : <span className={cn("h-1.5 w-1.5 rounded-full", active ? "bg-ocean-blue" : "bg-coral")} />}
@@ -204,26 +245,26 @@ export function InteractiveMap({
               );
             })}
           </div>
-          <span className="pointer-events-none absolute bottom-2 left-3 rounded-full bg-white/80 px-2 py-1 font-display text-[9px] font-semibold text-deep-navy/60 backdrop-blur-sm">
+          <span className="pointer-events-none absolute bottom-2 left-3 rounded-full bg-white/80 px-2 py-1 text-[11px] font-semibold text-deep-navy/70 backdrop-blur-sm">
             Mapa náutico Guaiamu · modo demonstração
           </span>
         </div>
       )}
 
       <div className="absolute right-3 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2">
-        <button aria-label="Camadas do mapa" onClick={cycleLayers} className="map-control">
-          <Layers className="h-[18px] w-[18px]" />
+        <button type="button" aria-label="Camadas do mapa" onClick={cycleLayers} className="map-control">
+          <Layers className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
-        <button aria-label="Minha localização" onClick={locate} className="map-control">
-          <LocateFixed className="h-[18px] w-[18px]" />
+        <button type="button" aria-label={locationLabel} title={locationLabel} onClick={locate} className="map-control">
+          <LocateFixed className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
         <div className="overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-deep-navy/5">
-          <button aria-label="Aumentar zoom" onClick={() => changeZoom(1)} className="flex h-9 w-9 items-center justify-center text-deep-navy hover:bg-coastal-mist">
-            <Plus className="h-[18px] w-[18px]" />
+          <button type="button" aria-label="Aumentar zoom" onClick={() => changeZoom(1)} className="flex h-11 w-11 items-center justify-center text-deep-navy hover:bg-coastal-mist">
+            <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
-          <span className="mx-auto block h-px w-5 bg-coastal-line" />
-          <button aria-label="Diminuir zoom" onClick={() => changeZoom(-1)} className="flex h-9 w-9 items-center justify-center text-deep-navy hover:bg-coastal-mist">
-            <Minus className="h-[18px] w-[18px]" />
+          <span className="mx-auto block h-px w-5 bg-coastal-line" aria-hidden="true" />
+          <button type="button" aria-label="Diminuir zoom" onClick={() => changeZoom(-1)} className="flex h-11 w-11 items-center justify-center text-deep-navy hover:bg-coastal-mist">
+            <Minus className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -1,10 +1,14 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { CheckCircle2, X } from "lucide-react";
-import { DEFAULT_FILTERS } from "@/lib/data";
+import { DEFAULT_FILTERS, LOCAL_AUTHOR, createLocalId } from "@/lib/data";
+import { STORAGE_KEYS } from "@/lib/storageKeys";
 import type { CommunityPost, NauticalFilters, Review, ServicePackage } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+export type ToastAction = { label: string; href: string };
 
 type AppContextValue = {
   saved: string[];
@@ -29,42 +33,59 @@ type AppContextValue = {
   publishPackage: (pkg: ServicePackage) => void;
   mapLayer: "ilustrado" | "google";
   setMapLayer: (layer: "ilustrado" | "google") => void;
-  showToast: (message: string) => void;
+  showToast: (message: string, action?: ToastAction) => void;
 };
 
 const AppContext = React.createContext<AppContextValue | null>(null);
 
-const STORAGE = {
-  saved: "guaiamu.saved",
-  trip: "guaiamu.trip",
-  filters: "guaiamu.filters",
-  likedPosts: "guaiamu.likedPosts",
-  following: "guaiamu.following",
-  cart: "guaiamu.cart",
-  myPosts: "guaiamu.myPosts",
-  myReviews: "guaiamu.myReviews",
-  myPackages: "guaiamu.myPackages",
-  mapLayer: "guaiamu.mapLayer",
-} as const;
+const STORAGE = STORAGE_KEYS;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
 
 function readArray(key: string): string[] {
   try {
     const value = localStorage.getItem(key);
-    const parsed = value ? JSON.parse(value) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = value ? JSON.parse(value) : [];
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
   } catch {
     return [];
   }
 }
 
-function readItems<T>(key: string): T[] {
+function readItems<T>(key: string, isValid: (value: unknown) => value is T): T[] {
   try {
     const value = localStorage.getItem(key);
-    const parsed = value ? JSON.parse(value) : [];
-    return Array.isArray(parsed) ? (parsed as T[]) : [];
+    const parsed: unknown = value ? JSON.parse(value) : [];
+    return Array.isArray(parsed) ? parsed.filter(isValid) : [];
   } catch {
     return [];
   }
+}
+
+function isCommunityPost(value: unknown): value is CommunityPost {
+  return isRecord(value) && typeof value.id === "string" && typeof value.title === "string" && typeof value.authorId === "string";
+}
+
+function isReview(value: unknown): value is Review {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.targetId === "string" &&
+    typeof value.author === "string" &&
+    typeof value.rating === "number"
+  );
+}
+
+function isServicePackage(value: unknown): value is ServicePackage {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.creatorId === "string" &&
+    typeof value.title === "string" &&
+    typeof value.price === "number"
+  );
 }
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
@@ -78,52 +99,57 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const [myReviews, setMyReviews] = React.useState<Review[]>([]);
   const [myPackages, setMyPackages] = React.useState<ServicePackage[]>([]);
   const [mapLayer, setMapLayerState] = React.useState<"ilustrado" | "google">("ilustrado");
-  const [toast, setToast] = React.useState<string | null>(null);
+  const [hydrated, setHydrated] = React.useState(false);
+  const [toast, setToast] = React.useState<{ message: string; action?: ToastAction } | null>(null);
   const toastTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
-    setSaved(readArray(STORAGE.saved));
-    setTrip(readArray(STORAGE.trip));
-    setLikedPosts(readArray(STORAGE.likedPosts));
-    setFollowing(readArray(STORAGE.following));
-    setCart(readArray(STORAGE.cart));
-    setMyPosts(readItems<CommunityPost>(STORAGE.myPosts));
-    setMyReviews(readItems<Review>(STORAGE.myReviews));
-    setMyPackages(readItems<ServicePackage>(STORAGE.myPackages));
-    const layer = localStorage.getItem(STORAGE.mapLayer);
-    if (layer === "ilustrado" || layer === "google") setMapLayerState(layer);
     try {
+      setSaved(readArray(STORAGE.saved));
+      setTrip(readArray(STORAGE.trip));
+      setLikedPosts(readArray(STORAGE.likedPosts));
+      setFollowing(readArray(STORAGE.following));
+      setCart(readArray(STORAGE.cart));
+      setMyPosts(readItems<CommunityPost>(STORAGE.myPosts, isCommunityPost));
+      setMyReviews(readItems<Review>(STORAGE.myReviews, isReview));
+      setMyPackages(readItems<ServicePackage>(STORAGE.myPackages, isServicePackage));
+      const layer = localStorage.getItem(STORAGE.mapLayer);
+      if (layer === "ilustrado" || layer === "google") setMapLayerState(layer);
       const value = localStorage.getItem(STORAGE.filters);
       if (value) setFilters({ ...DEFAULT_FILTERS, ...JSON.parse(value) });
     } catch {
-      // mantém filtros padrão
+      // mantém o estado padrão se o navegador bloquear o armazenamento
+    } finally {
+      setHydrated(true);
     }
   }, []);
 
   React.useEffect(() => {
-    localStorage.setItem(STORAGE.saved, JSON.stringify(saved));
-  }, [saved]);
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(STORAGE.saved, JSON.stringify(saved));
+      localStorage.setItem(STORAGE.trip, JSON.stringify(trip));
+      localStorage.setItem(STORAGE.filters, JSON.stringify(filters));
+      localStorage.setItem(STORAGE.likedPosts, JSON.stringify(likedPosts));
+      localStorage.setItem(STORAGE.following, JSON.stringify(following));
+      localStorage.setItem(STORAGE.cart, JSON.stringify(cart));
+      localStorage.setItem(STORAGE.myPosts, JSON.stringify(myPosts));
+      localStorage.setItem(STORAGE.myReviews, JSON.stringify(myReviews));
+      localStorage.setItem(STORAGE.myPackages, JSON.stringify(myPackages));
+      localStorage.setItem(STORAGE.mapLayer, mapLayer);
+    } catch {
+      // persistência é opcional nesta demonstração
+    }
+  }, [hydrated, saved, trip, filters, likedPosts, following, cart, myPosts, myReviews, myPackages, mapLayer]);
 
-  React.useEffect(() => {
-    localStorage.setItem(STORAGE.trip, JSON.stringify(trip));
-  }, [trip]);
-
-  React.useEffect(() => {
-    localStorage.setItem(STORAGE.filters, JSON.stringify(filters));
-  }, [filters]);
-
-  React.useEffect(() => localStorage.setItem(STORAGE.likedPosts, JSON.stringify(likedPosts)), [likedPosts]);
-  React.useEffect(() => localStorage.setItem(STORAGE.following, JSON.stringify(following)), [following]);
-  React.useEffect(() => localStorage.setItem(STORAGE.cart, JSON.stringify(cart)), [cart]);
-  React.useEffect(() => localStorage.setItem(STORAGE.myPosts, JSON.stringify(myPosts)), [myPosts]);
-  React.useEffect(() => localStorage.setItem(STORAGE.myReviews, JSON.stringify(myReviews)), [myReviews]);
-  React.useEffect(() => localStorage.setItem(STORAGE.myPackages, JSON.stringify(myPackages)), [myPackages]);
-  React.useEffect(() => localStorage.setItem(STORAGE.mapLayer, mapLayer), [mapLayer]);
-
-  const showToast = React.useCallback((message: string) => {
-    setToast(message);
+  React.useEffect(() => () => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 3200);
+  }, []);
+
+  const showToast = React.useCallback((message: string, action?: ToastAction) => {
+    setToast({ message, action });
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 4200);
   }, []);
 
   const value = React.useMemo<AppContextValue>(
@@ -168,18 +194,32 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       },
       myPosts,
       publishPost: (post) => {
-        setMyPosts((current) => [post, ...current]);
-        showToast("Sua publicação entrou na comunidade e no mapa!");
+        setMyPosts((current) => [post, ...current.filter((item) => item.id !== post.id)]);
+        showToast("Anotei no caderno deste dispositivo. Ver no mapa", {
+          label: "Ver no mapa",
+          href: `/map#${encodeURIComponent(post.id)}`,
+        });
       },
       myReviews,
       addReview: (review) => {
-        setMyReviews((current) => [review, ...current]);
-        showToast("Avaliação publicada. Obrigado por ajudar a comunidade!");
+        // Avaliações também são locais: sem compra verificada e sempre com a identidade canônica.
+        const localReview: Review = {
+          ...review,
+          id: /^review-\d+$/.test(review.id) ? createLocalId("review") : review.id,
+          author: LOCAL_AUTHOR.name,
+          avatar: LOCAL_AUTHOR.avatar,
+          verifiedPurchase: false,
+        };
+        setMyReviews((current) => [localReview, ...current.filter((item) => item.id !== localReview.id)]);
+        showToast("Avaliação anotada neste navegador. Obrigado por ajudar!");
       },
       myPackages,
       publishPackage: (pkg) => {
-        setMyPackages((current) => [pkg, ...current]);
-        showToast("Pacote publicado no seu portfólio e no mapa!");
+        setMyPackages((current) => [pkg, ...current.filter((item) => item.id !== pkg.id)]);
+        showToast("Pacote anotado neste dispositivo. Ver no mapa", {
+          label: "Ver no mapa",
+          href: `/map?place=${encodeURIComponent(pkg.id)}`,
+        });
       },
       mapLayer,
       setMapLayer: setMapLayerState,
@@ -201,7 +241,16 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         {toast ? (
           <div className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-deep-navy px-4 py-3 text-white shadow-float">
             <CheckCircle2 className="h-5 w-5 shrink-0 text-ocean-blue" />
-            <span className="flex-1 text-body-sm font-medium">{toast}</span>
+            <span className="flex-1 text-body-sm font-medium">{toast.message}</span>
+            {toast.action ? (
+              <Link
+                href={toast.action.href}
+                onClick={() => setToast(null)}
+                className="shrink-0 font-display text-label-sm font-bold text-ocean-blue underline underline-offset-2"
+              >
+                {toast.action.label}
+              </Link>
+            ) : null}
             <button
               aria-label="Fechar aviso"
               onClick={() => setToast(null)}

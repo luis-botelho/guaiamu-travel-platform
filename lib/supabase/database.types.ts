@@ -10,6 +10,23 @@ export type UserRole = "tourist" | "guide" | "operator";
 export type PlaceCategory = "lanchas" | "praias" | "gastronomia" | "pousadas" | "trilhas" | "mergulho";
 export type VerificationStatus = "pending" | "verified" | "rejected" | "expired";
 
+// Tipos espelhados do bloco "Camada de comunidade" de lib/types.ts;
+// mantidos aqui para o cliente tipado não precisar importar a camada de UI.
+export type CreatorKind = "guia" | "restaurante" | "pousada" | "comercio" | "operador";
+export type PostCategory = "roteiro" | "dica" | "historia" | "gastronomia" | "nautica" | "curiosidade";
+export type MapStickerId =
+  | "guaiamu"
+  | "gaivota"
+  | "tartaruga"
+  | "barco"
+  | "restaurante"
+  | "guia"
+  | "tesouro"
+  | "recife"
+  | "lua";
+export type ReviewTargetType = "guia" | "estabelecimento" | "pacote" | "experiencia";
+export type MapStickerTargetType = ReviewTargetType | "post";
+
 export interface Database {
   public: {
     Tables: {
@@ -185,7 +202,7 @@ export interface Database {
       creators: {
         Row: {
           id: string;
-          kind: "guia" | "restaurante" | "pousada" | "comercio";
+          kind: CreatorKind;
           name: string;
           handle: string | null;
           tagline: string | null;
@@ -201,7 +218,7 @@ export interface Database {
           badges: string[];
           guide_id: string | null;
           place_id: string | null;
-          category: string | null;
+          category: PlaceCategory | null;
           whatsapp: string | null;
           owner_id: string | null;
           created_at: string;
@@ -209,7 +226,7 @@ export interface Database {
         };
         Insert: {
           id: string;
-          kind: "guia" | "restaurante" | "pousada" | "comercio";
+          kind: CreatorKind;
           name: string;
           handle?: string | null;
           tagline?: string | null;
@@ -225,7 +242,7 @@ export interface Database {
           badges?: string[];
           guide_id?: string | null;
           place_id?: string | null;
-          category?: string | null;
+          category?: PlaceCategory | null;
           whatsapp?: string | null;
           owner_id?: string | null;
         };
@@ -238,17 +255,17 @@ export interface Database {
           subtitle: string | null;
           excerpt: string | null;
           body: string[];
-          category: string;
+          category: PostCategory;
           author_id: string;
           author_name: string | null;
           author_avatar: string | null;
-          author_kind: string | null;
+          author_kind: CreatorKind | null;
           published_at: string;
           read_minutes: number;
           cover: string | null;
           lat: number | null;
           lng: number | null;
-          sticker: string | null;
+          sticker: MapStickerId | null;
           place_name: string | null;
           tags: string[];
           likes: number;
@@ -257,6 +274,7 @@ export interface Database {
           linked_experience_id: string | null;
           linked_creator_id: string | null;
           linked_package_id: string | null;
+          place_id: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -266,17 +284,17 @@ export interface Database {
           subtitle?: string | null;
           excerpt?: string | null;
           body?: string[];
-          category?: string;
+          category?: PostCategory;
           author_id: string;
           author_name?: string | null;
           author_avatar?: string | null;
-          author_kind?: string | null;
+          author_kind?: CreatorKind | null;
           published_at?: string;
           read_minutes?: number;
           cover?: string | null;
           lat?: number | null;
           lng?: number | null;
-          sticker?: string | null;
+          sticker?: MapStickerId | null;
           place_name?: string | null;
           tags?: string[];
           likes?: number;
@@ -285,6 +303,7 @@ export interface Database {
           linked_experience_id?: string | null;
           linked_creator_id?: string | null;
           linked_package_id?: string | null;
+          place_id?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["community_posts"]["Row"]>;
       };
@@ -333,7 +352,7 @@ export interface Database {
         Row: {
           id: string;
           target_id: string;
-          target_type: "guia" | "estabelecimento" | "pacote" | "experiencia";
+          target_type: ReviewTargetType;
           author_id: string | null;
           author: string;
           avatar: string | null;
@@ -349,7 +368,7 @@ export interface Database {
         Insert: {
           id: string;
           target_id: string;
-          target_type: "guia" | "estabelecimento" | "pacote" | "experiencia";
+          target_type: ReviewTargetType;
           author_id?: string | null;
           author: string;
           avatar?: string | null;
@@ -366,24 +385,26 @@ export interface Database {
       map_stickers: {
         Row: {
           id: string;
-          sticker: string;
+          sticker: MapStickerId;
           label: string;
           description: string | null;
           lat: number;
           lng: number;
           target_id: string | null;
-          target_type: string | null;
+          target_type: MapStickerTargetType | null;
+          place_id: string | null;
           active: boolean;
         };
         Insert: {
           id: string;
-          sticker: string;
+          sticker: MapStickerId;
           label: string;
           description?: string | null;
           lat: number;
           lng: number;
           target_id?: string | null;
-          target_type?: string | null;
+          target_type?: MapStickerTargetType | null;
+          place_id?: string | null;
           active?: boolean;
         };
         Update: Partial<Database["public"]["Tables"]["map_stickers"]["Row"]>;

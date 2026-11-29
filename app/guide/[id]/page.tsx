@@ -1,23 +1,24 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   Anchor,
   Award,
-  BadgeCheck,
   Camera,
   Check,
   ChevronRight,
   Compass,
+  Info,
   MapPin,
   MessageCircle,
   Pencil,
   Share2,
-  ShieldCheck,
   Sparkles,
   Star,
   Users,
 } from "lucide-react";
 import { CREATORS, EXPERIENCES, GUIDES, PACKAGES, POSTS, getExperience, getGuide } from "@/lib/data";
+import { JsonLd, absoluteUrl, breadcrumbNode, guideNode, websiteNode } from "@/components/seo/JsonLd";
 import { PostCard as BlogPostCard } from "@/components/community/PostCard";
 import { cn, formatBRL, formatNumber } from "@/lib/utils";
 
@@ -52,14 +53,14 @@ const REVIEWS = [
   {
     initials: "ML",
     name: "Mariana Lacerda",
-    place: "Rio de Janeiro, RJ · Há 3 dias",
+    place: "Rio de Janeiro, RJ · exemplo",
     quote:
       "“O Capitão Renan conhece cada centímetro da Baía de Ilha Grande. Nos levou na Fenda da Gipóia num momento sem nenhum outro barco. Parecia uma lagoa particular! Experiência inesquecível.”",
   },
   {
     initials: "TF",
     name: "Thiago Fernandes",
-    place: "São Paulo, SP · Há 1 semana",
+    place: "São Paulo, SP · exemplo",
     quote:
       "“Barco impecável, coletes novos, marinheiro pontual e com conhecimento profundo de biologia marinha. Vimos tartarugas e golfinhos. Vale cada centavo!”",
   },
@@ -67,6 +68,33 @@ const REVIEWS = [
 
 export function generateStaticParams() {
   return GUIDES.map((guide) => ({ id: guide.id }));
+}
+
+export function generateMetadata({ params }: { params: { id: string } }): Metadata {
+  const guide = getGuide(params.id);
+  if (!guide) return { title: "Guia não encontrado", robots: { index: false, follow: false } };
+
+  const url = absoluteUrl(`/guide/${encodeURIComponent(guide.id)}`);
+  const description = `${guide.name} — ${guide.role} em ${guide.location}. ${guide.specialty}. Cadastur: número de exemplo — não validado.`;
+
+  return {
+    title: guide.name,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: guide.name,
+      description,
+      url,
+      type: "profile",
+      images: [absoluteUrl(guide.image)],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: guide.name,
+      description,
+      images: [absoluteUrl(guide.image)],
+    },
+  };
 }
 
 export default function GuidePage({
@@ -96,13 +124,27 @@ export default function GuidePage({
 
   return (
     <div className="animate-fade-up pb-6">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            websiteNode(),
+            breadcrumbNode([
+              { name: "Início", path: "/" },
+              { name: "Comunidade", path: "/community" },
+              { name: guide.name },
+            ]),
+            guideNode(guide),
+          ],
+        }}
+      />
       <section className="relative overflow-hidden bg-deep-navy px-4 pb-5 pt-1">
         <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-ocean-blue/20" />
         <div className="pointer-events-none absolute -bottom-20 -left-12 h-52 w-52 rounded-full bg-guaiamu-blue/25" />
 
         <div className="relative flex flex-wrap gap-2 pt-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 font-display text-label-sm font-bold text-white backdrop-blur-md">
-            <BadgeCheck className="h-3.5 w-3.5 text-ocean-blue" />
+            <Sparkles className="h-3.5 w-3.5 text-ocean-blue" />
             {guide.badges[0]}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-ocean-blue/20 px-2.5 py-1 font-display text-label-sm font-bold text-white backdrop-blur-md">
@@ -120,24 +162,24 @@ export default function GuidePage({
             <h1 className="font-display text-headline-md font-extrabold text-white">{guide.name}</h1>
             <p className="mt-1 text-body-sm leading-snug text-white/80">{guide.role}</p>
             <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-display text-label-sm font-bold text-deep-navy">
-              <Star className="h-3.5 w-3.5 fill-coral text-coral" />
+              <Star className="h-3.5 w-3.5 fill-coral-ink text-coral-ink" />
               {guide.rating.toFixed(2)}
-              <span className="font-medium text-deep-navy/55">({formatNumber(guide.reviews)} avaliações)</span>
+              <span className="font-medium text-deep-navy/65">({formatNumber(guide.reviews)} avaliações de exemplo)</span>
             </span>
           </div>
         </div>
 
         <div className="relative mt-4 space-y-2 rounded-2xl bg-white/10 p-3 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-ocean-blue" />
+            <Info className="h-4 w-4 shrink-0 text-ocean-blue" />
             <span className="text-body-sm text-white/90">
-              <strong className="font-display font-bold">Cadastur Ativo</strong> · {guide.cadastur}
+              <strong className="font-display font-bold">Cadastur</strong> · número de exemplo — não validado
             </span>
           </div>
           <div className="flex items-center gap-2.5">
             <Anchor className="h-4 w-4 shrink-0 text-ocean-blue" />
             <span className="text-body-sm text-white/90">
-              <strong className="font-display font-bold">Marinha do Brasil</strong> · Lancha Homologada
+              <strong className="font-display font-bold">Embarcação</strong> · selo de exemplo — não validado
             </span>
           </div>
           <div className="flex items-start gap-2.5">
@@ -147,15 +189,16 @@ export default function GuidePage({
         </div>
 
         <div className="relative mt-4 grid grid-cols-[1fr_auto_auto] gap-2">
-          <a
-            href={`https://wa.me/5524998821234?text=${encodeURIComponent(`Olá, ${guide.name}! Gostaria de conversar sobre seus passeios.`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            disabled
+            aria-label="Contato de exemplo — não validado"
+            title="Contato de exemplo — não validado"
             className="guaiamu-primary h-11 px-3 text-label-md"
           >
             <MessageCircle className="h-4 w-4" />
-            Conversar no Chat
-          </a>
+            Contato de exemplo
+          </button>
           <input id={`follow-${guide.id}`} type="checkbox" className="peer sr-only" aria-label="Seguir guia" />
           <label
             htmlFor={`follow-${guide.id}`}
@@ -183,13 +226,13 @@ export default function GuidePage({
 
       <div className="px-4 pt-4">
         <section className="flex items-start gap-3 rounded-card bg-warm-sand p-3 ring-1 ring-coral/15">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-coral shadow-sm">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-coral-ink shadow-sm">
             <Award className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-display text-headline-sm font-bold text-deep-navy">Guia Nota 10 Guaiamu</h2>
+            <h2 className="font-display text-headline-sm font-bold text-deep-navy">Selo ilustrativo Guaiamu</h2>
             <p className="mt-0.5 text-body-sm leading-snug text-deep-navy/70">
-              100% de pontualidade e segurança atestada pela comunidade caiçara da Baía de Ilha Grande.
+              Selo de demonstração — não representa certificação, pontualidade ou segurança validada.
             </p>
           </div>
         </section>
@@ -201,13 +244,13 @@ export default function GuidePage({
 
         <section className="mt-4 grid grid-cols-3 gap-2">
           {[
-            { value: formatNumber(guide.reviews), label: "Avaliações" },
+            { value: formatNumber(guide.reviews), label: "Avaliações (exemplo)" },
             { value: "1.4k", label: "Viajantes" },
             { value: String(experiences.length), label: "Roteiros" },
           ].map((stat) => (
             <div key={stat.label} className="rounded-card bg-white p-3 text-center shadow-card ring-1 ring-deep-navy/5">
               <span className="block font-display text-headline-sm font-extrabold text-guaiamu-blue">{stat.value}</span>
-              <span className="block text-label-sm text-deep-navy/55">{stat.label}</span>
+              <span className="block text-label-sm text-deep-navy/65">{stat.label}</span>
             </div>
           ))}
         </section>
@@ -223,7 +266,7 @@ export default function GuidePage({
             aria-selected={activeTab === tab.id}
             className={cn(
               "relative shrink-0 px-3 pb-3 font-display text-label-md font-bold transition-colors",
-              activeTab === tab.id ? "text-guaiamu-blue" : "text-deep-navy/45 hover:text-deep-navy/70",
+              activeTab === tab.id ? "text-guaiamu-blue" : "text-deep-navy/65 hover:text-deep-navy/70",
             )}
           >
             {tab.label}
@@ -248,7 +291,7 @@ export default function GuidePage({
                   ) : null}
                 </div>
                 <div className="p-3.5">
-                  <div className="flex flex-wrap items-center gap-2 text-label-sm font-semibold text-deep-navy/60">
+                  <div className="flex flex-wrap items-center gap-2 text-label-sm font-semibold text-deep-navy/65">
                     <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-guaiamu-blue">
                       <Anchor className="h-3.5 w-3.5" />
                       {experience.vessel.feet} pés
@@ -271,13 +314,14 @@ export default function GuidePage({
                       <span className="block font-display text-headline-sm font-extrabold text-guaiamu-blue">
                         {formatBRL(experience.price)}
                       </span>
-                      <span className="text-label-sm text-deep-navy/55">/ pessoa</span>
+                      <span className="text-label-sm text-deep-navy/65">/ pessoa</span>
                     </div>
                     <Link
                       href={`/experience/${experience.id}`}
-                      className="guaiamu-primary h-10 px-4 text-label-md"
+                      className="guaiamu-primary h-11 px-4 text-label-md"
+                      aria-label={`Ver passeio de exemplo: ${experience.title}`}
                     >
-                      Reservar
+                      Ver passeio
                       <ChevronRight className="h-4 w-4" />
                     </Link>
                   </div>
@@ -302,7 +346,7 @@ export default function GuidePage({
               className="guaiamu-secondary mt-4 w-full text-label-md"
             >
               <Camera className="h-4 w-4" />
-              Ver Todas as 84 Fotos de Expedição
+              Ver fotos da expedição
             </Link>
           </div>
         ) : null}
@@ -323,8 +367,8 @@ export default function GuidePage({
               </article>
             ))}
             <div className="flex items-center gap-2 rounded-2xl bg-warm-sand p-3 text-body-sm text-deep-navy/75">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-mangrove-green" />
-              Dicas revisadas pelo próprio guia e validadas pela comunidade caiçara local.
+              <Info className="h-4 w-4 shrink-0 text-green-ink" />
+              Dicas de demonstração — sem validação externa.
             </div>
 
             {guidePosts.length > 0 ? (
@@ -352,7 +396,7 @@ export default function GuidePage({
                 <span>
                   <span className="guaiamu-kicker">Portfólio do guia</span>
                   <span className="mt-1 block font-display text-label-lg font-bold">
-                    {guidePackages.length} pacote(s) reservável(is)
+                    {guidePackages.length} pacote(s) de exemplo
                   </span>
                 </span>
                 <ChevronRight className="h-5 w-5 shrink-0 text-guaiamu-blue" />
@@ -365,11 +409,14 @@ export default function GuidePage({
           <div className="space-y-3">
             <div className="flex items-center justify-between rounded-2xl bg-primary-soft p-3">
               <span className="flex items-center gap-2 font-display text-headline-sm font-extrabold text-deep-navy">
-                <Star className="h-5 w-5 fill-coral text-coral" />
+                <Star className="h-5 w-5 fill-coral-ink text-coral-ink" />
                 {guide.rating.toFixed(2)}
               </span>
-              <span className="text-body-sm text-deep-navy/60">{formatNumber(guide.reviews)} avaliações verificadas</span>
+              <span className="text-body-sm text-deep-navy/65">{formatNumber(guide.reviews)} avaliações de exemplo</span>
             </div>
+            <p className="text-body-sm text-deep-navy/65">
+              Depoimentos ilustrativos: sem validação oficial e sem comprovação de reservas reais.
+            </p>
             {REVIEWS.map((review) => (
               <article key={review.initials} className="rounded-card bg-white p-4 shadow-card ring-1 ring-deep-navy/5">
                 <div className="flex items-center gap-3">
@@ -378,9 +425,9 @@ export default function GuidePage({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-label-lg font-bold text-deep-navy">{review.name}</p>
-                    <p className="text-label-sm text-deep-navy/55">{review.place}</p>
+                    <p className="text-label-sm text-deep-navy/65">{review.place}</p>
                   </div>
-                  <span className="flex text-coral">
+                  <span className="flex text-coral-ink">
                     {Array.from({ length: 5 }).map((_, index) => (
                       <Star key={index} className="h-3 w-3 fill-current" />
                     ))}
@@ -391,7 +438,7 @@ export default function GuidePage({
             ))}
             <div className="flex items-center gap-2 rounded-2xl bg-coastal-mist p-3 text-body-sm text-deep-navy/65">
               <Pencil className="h-4 w-4 shrink-0 text-guaiamu-blue" />
-              Viajantes avaliam somente após concluir uma experiência com o guia.
+              Avaliações nesta vitrine são exemplos ilustrativos. Nenhuma reserva real foi concluída.
             </div>
           </div>
         ) : null}

@@ -4,7 +4,16 @@ import * as React from "react";
 import Link from "next/link";
 import { Compass, Feather, MapPin, PenLine, Sparkles } from "lucide-react";
 import { useApp } from "@/app/providers";
-import { IMG, POSTS } from "@/lib/data";
+import {
+  IMG,
+  LOCAL_AUTHOR,
+  LOCAL_GENERAL_COORDINATES,
+  LOCAL_POST_COORDINATES,
+  LOCAL_VILLAGE_COORDINATES,
+  POSTS,
+  createLocalId,
+  normalizeLocalPost,
+} from "@/lib/data";
 import type { CommunityPost, MapStickerId, PostCategory } from "@/lib/types";
 import { PostCard } from "@/components/community/PostCard";
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -24,19 +33,41 @@ const CATEGORIES: Array<{ id: PostCategory | "todos"; label: string }> = [
 
 const STICKERS: MapStickerId[] = ["guaiamu", "gaivota", "tartaruga", "barco", "restaurante", "guia", "tesouro", "recife", "lua"];
 
+/** Nenhuma coordenada é copiada de perfil de terceiro: são apenas pontos amplos da baía. */
+const LOCATION_OPTIONS = [
+  { id: "lagoa", label: "Lagoa Azul (aproximado)", coordinates: LOCAL_POST_COORDINATES },
+  { id: "vila", label: "Vila do Abraão (aproximado)", coordinates: LOCAL_VILLAGE_COORDINATES },
+  { id: "geral", label: "Baía da Ilha Grande (sem ponto exato)", coordinates: LOCAL_GENERAL_COORDINATES },
+] as const;
+
+type LocationMode = (typeof LOCATION_OPTIONS)[number]["id"];
+
 export default function CommunityPage() {
   const { myPosts, publishPost, showToast } = useApp();
   const [category, setCategory] = React.useState<PostCategory | "todos">("todos");
   const [composerOpen, setComposerOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
   const [excerpt, setExcerpt] = React.useState("");
-  const [placeName, setPlaceName] = React.useState("Lagoa Azul");
+  const [placeName, setPlaceName] = React.useState("");
   const [sticker, setSticker] = React.useState<MapStickerId>("guaiamu");
   const [postCategory, setPostCategory] = React.useState<PostCategory>("dica");
+  const [locationMode, setLocationMode] = React.useState<LocationMode>("lagoa");
+  const [locationConsent, setLocationConsent] = React.useState(false);
+  const [lastPublished, setLastPublished] = React.useState<{ id: string; title: string } | null>(null);
 
-  const allPosts = React.useMemo(() => [...myPosts, ...POSTS], [myPosts]);
+  const localPosts = React.useMemo(
+    () => myPosts.map(normalizeLocalPost).filter((post): post is CommunityPost => post !== null),
+    [myPosts],
+  );
+
+  const allPosts = React.useMemo(() => {
+    const localIds = new Set(localPosts.map((post) => post.id));
+    return [...localPosts, ...POSTS.filter((post) => !localIds.has(post.id))];
+  }, [localPosts]);
+
   const posts = category === "todos" ? allPosts : allPosts.filter((post) => post.category === category);
   const [featured, ...rest] = posts;
+  const location = LOCATION_OPTIONS.find((option) => option.id === locationMode) ?? LOCATION_OPTIONS[0];
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -44,33 +75,46 @@ export default function CommunityPage() {
       showToast("Dê um título e um resumo um pouco maiores.");
       return;
     }
+    if (!locationConsent) {
+      showToast("Confirme que o local aproximado pode virar figurinha no mapa desta demonstração.");
+      return;
+    }
 
+    const id = createLocalId("post");
+    const placeLabel = placeName.trim() || location.label;
     const post: CommunityPost = {
-      id: `post-${Date.now()}`,
+      id,
       title: title.trim(),
-      subtitle: "Publicado pela comunidade Guaiamu",
+      subtitle: "Local aproximado · salvo neste navegador",
       excerpt: excerpt.trim(),
-      body: [excerpt.trim(), "Continue esta história no mapa da comunidade e convide outras pessoas a complementar."],
+      body: [
+        excerpt.trim(),
+        `Escolhi o local aproximado “${placeLabel}”. Ele aparece como figurinha no mapa desta demonstração, apenas neste navegador — nada foi enviado a um servidor.`,
+      ],
       category: postCategory,
-      authorId: "voce",
-      authorName: "Você",
-      authorAvatar: IMG.avatar,
+      authorId: LOCAL_AUTHOR.id,
+      authorName: LOCAL_AUTHOR.name,
+      authorAvatar: LOCAL_AUTHOR.avatar,
       authorKind: "guia",
       publishedAt: new Date().toISOString().slice(0, 10),
       readMinutes: 2,
       cover: IMG.hiddenCove,
-      coordinates: [-44.697, -23.048],
+      coordinates: location.coordinates,
       sticker,
-      placeName: placeName.trim() || "Ilha Grande",
-      tags: ["comunidade", postCategory],
+      placeName: placeLabel,
+      tags: ["comunidade", postCategory, "local aproximado"],
       likes: 0,
       comments: 0,
-      linkedCreatorId: "guia-renan",
+      // Sem linkedCreatorId/linkedGuideId: autor local não é apresentado como outro guia.
     };
 
     publishPost(post);
+    setLastPublished({ id, title: post.title });
     setTitle("");
     setExcerpt("");
+    setPlaceName("");
+    setLocationMode("lagoa");
+    setLocationConsent(false);
     setComposerOpen(false);
   }
 
@@ -97,6 +141,38 @@ export default function CommunityPage() {
           <Compass className="h-4 w-4" /> Explorar mapa vivo
         </Link>
       </div>
+      <p className="mt-2 text-label-sm text-deep-navy/65">
+        Suas histórias ficam salvas neste navegador e aparecem no mapa local. Nada é enviado a um servidor nesta demonstração.
+      </p>
+
+      {lastPublished ? (
+        <div className="mt-4 rounded-card bg-primary-soft p-4 ring-1 ring-guaiamu-blue/10" role="status">
+          <div className="flex items-start gap-3">
+            <GuaiamuMascot pose="celebrating" size={48} label="Guaiamu comemorando a história" className="shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-display text-label-lg font-bold text-deep-navy">{lastPublished.title}</p>
+              <p className="mt-1 text-body-sm leading-relaxed text-deep-navy/70">
+                Anotei sua história no caderno deste dispositivo. Ela já aparece na comunidade e no mapa aqui. Sem backend, fica salva neste navegador — nada foi enviado a um servidor.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link href={`/post/${encodeURIComponent(lastPublished.id)}`} className="guaiamu-primary">
+                  Ler minha história
+                </Link>
+                <Link href={`/map#${encodeURIComponent(lastPublished.id)}`} className="guaiamu-secondary">
+                  <MapPin className="h-4 w-4" /> Ver no mapa
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setLastPublished(null)}
+                  className="rounded-full px-3 py-2 font-display text-label-sm font-bold text-deep-navy/65 hover:bg-white/70"
+                >
+                  Fechar aviso
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <div className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
         {CATEGORIES.map((item) => (
@@ -132,21 +208,26 @@ export default function CommunityPage() {
         <div className="rounded-card bg-primary-soft p-4">
           <Feather className="h-5 w-5 text-guaiamu-blue" />
           <p className="mt-2 font-display text-label-lg font-bold text-deep-navy">Seu texto, seu portfólio</p>
-          <p className="mt-1 text-body-sm text-deep-navy/60">Guias e estabelecimentos publicam aqui e viram referência para viajantes.</p>
+          <p className="mt-1 text-body-sm text-deep-navy/65">Guias e estabelecimentos publicam aqui e viram referência para viajantes.</p>
         </div>
         <div className="rounded-card bg-secondary-container p-4">
-          <MapPin className="h-5 w-5 text-mangrove-green" />
+          <MapPin className="h-5 w-5 text-green-ink" />
           <p className="mt-2 font-display text-label-lg font-bold text-deep-navy">Tudo sai do mapa</p>
-          <p className="mt-1 text-body-sm text-deep-navy/60">Cada publicação escolhe uma figurinha e volta para o ponto exato.</p>
+          <p className="mt-1 text-body-sm text-deep-navy/65">Cada publicação escolhe uma figurinha e volta para o local aproximado escolhido.</p>
         </div>
         <div className="rounded-card bg-warm-sand p-4">
-          <Sparkles className="h-5 w-5 text-coral" />
+          <Sparkles className="h-5 w-5 text-coral-ink" />
           <p className="mt-2 font-display text-label-lg font-bold text-deep-navy">Títulos da comunidade</p>
-          <p className="mt-1 text-body-sm text-deep-navy/60">Boas histórias rendem conquistas e destaque para o autor.</p>
+          <p className="mt-1 text-body-sm text-deep-navy/65">Boas histórias rendem conquistas e destaque para o autor.</p>
         </div>
       </section>
 
-      <BottomSheet open={composerOpen} onClose={() => setComposerOpen(false)} title="Nova história" subtitle="Ela vai aparecer na comunidade e no mapa.">
+      <BottomSheet
+        open={composerOpen}
+        onClose={() => setComposerOpen(false)}
+        title="Nova história"
+        subtitle="Ela fica neste navegador e ganha uma figurinha no mapa desta demonstração."
+      >
         <form onSubmit={submit} className="space-y-4">
           <label className="block">
             <span className="font-display text-label-md font-bold text-deep-navy">Título</span>
@@ -158,8 +239,13 @@ export default function CommunityPage() {
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="font-display text-label-md font-bold text-deep-navy">Ponto no mapa</span>
-              <input value={placeName} onChange={(event) => setPlaceName(event.target.value)} className="guaiamu-input mt-1" />
+              <span className="font-display text-label-md font-bold text-deep-navy">Nome do lugar (opcional)</span>
+              <input
+                value={placeName}
+                onChange={(event) => setPlaceName(event.target.value)}
+                className="guaiamu-input mt-1"
+                placeholder="Ex.: Lagoa Azul, Vila do Abraão..."
+              />
             </label>
             <label className="block">
               <span className="font-display text-label-md font-bold text-deep-navy">Categoria</span>
@@ -170,6 +256,21 @@ export default function CommunityPage() {
               </select>
             </label>
           </div>
+          <label className="block">
+            <span className="font-display text-label-md font-bold text-deep-navy">Local aproximado</span>
+            <select
+              value={locationMode}
+              onChange={(event) => setLocationMode(event.target.value as LocationMode)}
+              className="guaiamu-input mt-1"
+            >
+              {LOCATION_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>{option.label}</option>
+              ))}
+            </select>
+            <span className="mt-1 block text-label-sm text-deep-navy/65">
+              Você pode escolher um ponto aproximado ou usar a baía inteira, sem coordenada exata.
+            </span>
+          </label>
           <div>
             <p className="font-display text-label-md font-bold text-deep-navy">Figurinha da história</p>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -186,7 +287,18 @@ export default function CommunityPage() {
               ))}
             </div>
           </div>
-          <Button type="submit" fullWidth>Publicar no mapa <MapPin className="h-4 w-4" /></Button>
+          <label className="flex items-start gap-2 rounded-xl bg-coastal-mist p-3 text-body-sm leading-relaxed text-deep-navy/70">
+            <input
+              type="checkbox"
+              checked={locationConsent}
+              onChange={(event) => setLocationConsent(event.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-guaiamu-blue"
+            />
+            <span>Entendo que o local escolhido aparecerá como figurinha no mapa desta demonstração, apenas neste navegador.</span>
+          </label>
+          <Button type="submit" fullWidth>
+            Anotar neste navegador <MapPin className="h-4 w-4" />
+          </Button>
         </form>
       </BottomSheet>
     </div>

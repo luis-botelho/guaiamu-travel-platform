@@ -4,7 +4,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* WCAG 2.1 AA: qualquer elemento focável precisa de um indicador visível. */
+:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
 :root {
+  /* DM Sans é a fonte canônica de corpo; font-display fica só em títulos, preços e números. */
+  --body-font: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
   --guaiamu-blue: #0969da;
   --guaiamu-blue-hover: #0756b5;
   --deep-navy: #101f59;
@@ -12,7 +20,9 @@
   --warm-sand: #fff8e8;
   --warm-sand-deep: #f5ebd4;
   --coral: #ff875c;
+  --coral-ink: #a93d15;
   --mangrove-green: #38a878;
+  --green-ink: #176b4b;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 }
@@ -27,7 +37,7 @@ body {
 body {
   background: #e8eef3;
   color: var(--deep-navy);
-  font-family: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--body-font);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -48,6 +58,7 @@ body {
   .text-balance {
     text-wrap: balance;
   }
+  /* Uso restrito: títulos, preços e números. Corpo, labels, chips, badges, botões e nav usam DM Sans. */
   .font-display {
     font-family: "Plus Jakarta Sans", Inter, sans-serif;
     letter-spacing: -0.02em;
@@ -103,44 +114,37 @@ body {
   animation: guaiamu-wave 1.8s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-guaiamu-float,
-  .animate-guaiamu-wave {
-    animation: none !important;
-  }
-}
-
 @layer components {
   .guaiamu-card {
     @apply rounded-card bg-white shadow-card ring-1 ring-deep-navy/5;
   }
 
   .guaiamu-chip {
-    @apply inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 font-display text-label-md font-semibold transition-all;
+    @apply inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-label-md font-semibold transition-all;
   }
 
   .guaiamu-kicker {
-    @apply block font-display text-label-sm font-bold uppercase tracking-[0.12em] text-guaiamu-blue;
+    @apply block text-label-sm font-bold uppercase tracking-[0.12em] text-guaiamu-blue;
   }
 
   .guaiamu-input {
-    @apply h-12 w-full rounded-xl border border-coastal-line bg-coastal-mist px-4 text-body-md text-deep-navy outline-none transition placeholder:text-deep-navy/40 focus:border-guaiamu-blue focus:ring-2 focus:ring-guaiamu-blue/15;
+    @apply h-12 w-full rounded-xl border border-coastal-line bg-coastal-mist px-4 text-body-md text-deep-navy transition placeholder:text-deep-navy/70 focus:border-guaiamu-blue focus:ring-2 focus:ring-guaiamu-blue/15;
   }
 
   .guaiamu-primary {
-    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full bg-guaiamu-blue px-5 font-display text-label-lg font-bold text-white shadow-float transition-all hover:bg-[#0757B4] active:scale-[0.98] disabled:opacity-50;
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full bg-guaiamu-blue px-5 text-label-lg font-bold text-white shadow-float transition-all hover:bg-[#0757B4] active:scale-[0.98] disabled:opacity-50;
   }
 
   .guaiamu-secondary {
-    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full border border-guaiamu-blue/25 bg-white px-5 font-display text-label-lg font-bold text-guaiamu-blue transition-all hover:bg-primary-soft active:scale-[0.98];
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full border border-guaiamu-blue/25 bg-white px-5 text-label-lg font-bold text-guaiamu-blue transition-all hover:bg-primary-soft active:scale-[0.98];
   }
 
   .map-control {
-    @apply flex h-10 w-10 items-center justify-center rounded-xl bg-white text-deep-navy shadow-card ring-1 ring-deep-navy/5 transition hover:bg-primary-soft active:scale-95;
+    @apply flex h-11 w-11 items-center justify-center rounded-xl bg-white text-deep-navy shadow-card ring-1 ring-deep-navy/5 transition hover:bg-primary-soft active:scale-95;
   }
 
   .guaiamu-map-marker {
-    @apply flex flex-col items-center rounded-full outline-none transition-transform;
+    @apply flex flex-col items-center rounded-full transition-transform;
   }
 
   .guaiamu-map-marker-dot {
@@ -148,7 +152,7 @@ body {
   }
 
   .guaiamu-map-marker-label {
-    @apply -mt-0.5 rounded-full bg-white px-2 py-0.5 font-display text-[11px] font-bold text-deep-navy shadow-card ring-1 ring-deep-navy/5;
+    @apply -mt-0.5 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-deep-navy shadow-card ring-1 ring-deep-navy/5;
   }
 }
 
@@ -160,6 +164,10 @@ body {
 .mapboxgl-ctrl-group {
   border-radius: 12px !important;
   box-shadow: 0 8px 24px rgba(16, 31, 89, 0.14) !important;
+}
+.mapboxgl-ctrl-group button {
+  min-width: 44px;
+  min-height: 44px;
 }
 .mapboxgl-popup-content {
   border-radius: 16px;
@@ -195,15 +203,21 @@ body {
   border-radius: 9999px;
   background: #ffffff;
   padding: 0.2rem 0.5rem;
-  font-family: "Plus Jakarta Sans", Inter, sans-serif;
+  font-family: var(--body-font);
   font-size: 11px;
   font-weight: 700;
   color: #101f59;
   box-shadow: 0 6px 16px rgba(16, 31, 89, 0.12);
 }
 
+/* WCAG 2.1 AA: respeita a preferência do sistema para reduzir qualquer animação/transição. */
 @media (prefers-reduced-motion: reduce) {
-  .guaiamu-google-marker {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
