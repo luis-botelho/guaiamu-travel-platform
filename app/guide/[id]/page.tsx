@@ -22,6 +22,9 @@ import { JsonLd, absoluteUrl, breadcrumbNode, guideNode, websiteNode } from "@/c
 import { PostCard as BlogPostCard } from "@/components/community/PostCard";
 import { cn, formatBRL, formatNumber } from "@/lib/utils";
 
+// A vitrine estática (GitHub Pages) não pode depender de searchParams no servidor.
+export const dynamic = process.env.STATIC_EXPORT === "1" ? "force-static" : "auto";
+
 type Tab = "experiencias" | "fotos" | "dicas" | "avaliacoes";
 
 const TABS: Array<{ id: Tab; label: string }> = [

@@ -70,6 +70,11 @@ function safeMapsUrl(value?: string): string | undefined {
 
 /** Place Details (Places API New). A chave fica apenas no servidor. */
 export async function GET(request: Request) {
+  // A vitrine estática não roda proxies; a camada Places permanece opcional.
+  if (process.env.STATIC_EXPORT === "1") {
+    return NextResponse.json({ error: "Indisponível na vitrine estática" }, { status: 503 });
+  }
+
   const slot = takeSlot(request);
   if (!slot.allowed) {
     return NextResponse.json(

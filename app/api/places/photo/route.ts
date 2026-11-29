@@ -83,6 +83,11 @@ async function readPhoto(buffer: ReadableStream<Uint8Array> | null): Promise<Arr
 
 /** Proxy de foto do Places API para não expor a chave no navegador. */
 export async function GET(request: Request) {
+  // A vitrine estática não roda proxies; a camada Places permanece opcional.
+  if (process.env.STATIC_EXPORT === "1") {
+    return NextResponse.json({ error: "Indisponível na vitrine estática" }, { status: 503 });
+  }
+
   const slot = takeSlot(request);
   if (!slot.allowed) return limited(slot.retryAfter);
 

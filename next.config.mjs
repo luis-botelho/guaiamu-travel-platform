@@ -1,13 +1,21 @@
 /** @type {import('next').NextConfig} */
+const isStatic = process.env.STATIC_EXPORT === "1";
+const basePath = isStatic ? "/guaiamu-travel-platform" : "";
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "lh3.googleusercontent.com" },
-    ],
-  },
+  // Vitrine estática para GitHub Pages; o build normal (Vercel/local) continua igual.
+  ...(isStatic ? { output: "export", basePath, trailingSlash: true } : {}),
+  images: isStatic
+    ? { unoptimized: true }
+    : {
+        remotePatterns: [
+          { protocol: "https", hostname: "lh3.googleusercontent.com" },
+        ],
+      },
   async headers() {
+    if (isStatic) return [];
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
     return [
       {

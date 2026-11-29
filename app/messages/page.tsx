@@ -41,15 +41,6 @@ type ResolvedContext = {
   context: { label: string; href: string };
 };
 
-type MessagesPageProps = {
-  searchParams?: {
-    guide?: string | string[];
-    creator?: string | string[];
-    package?: string | string[];
-    post?: string | string[];
-  };
-};
-
 const FALLBACK_AVATAR = IMG.avatar;
 const SEED_CONVERSATION_IDS: Record<string, string> = {
   "capitao-renan": "conv-renan",
@@ -106,7 +97,7 @@ const INITIAL_CONVERSATIONS: Conversation[] = [
   },
 ];
 
-function paramValue(value?: string | string[]): string | null {
+function paramValue(value?: string | string[] | null): string | null {
   const raw = Array.isArray(value) ? value[0] : value;
   return raw?.trim() ? raw.trim() : null;
 }
@@ -194,7 +185,7 @@ function partnerFromCreator(creator: NonNullable<ReturnType<typeof getCreator>>)
   };
 }
 
-export default function MessagesPage({ searchParams }: MessagesPageProps) {
+export default function MessagesPage() {
   const { showToast, myPackages, myPosts } = useApp();
   const [conversations, setConversations] = React.useState<Conversation[]>(INITIAL_CONVERSATIONS);
   const [activeId, setActiveId] = React.useState<string | null>("conv-renan");
@@ -202,15 +193,21 @@ export default function MessagesPage({ searchParams }: MessagesPageProps) {
   const [query, setQuery] = React.useState("");
   const [mobileThread, setMobileThread] = React.useState(false);
   const [hydrated, setHydrated] = React.useState(false);
+  const [routeParams, setRouteParams] = React.useState<{
+    guide: string | null;
+    creator: string | null;
+    package: string | null;
+    post: string | null;
+  }>({ guide: null, creator: null, package: null, post: null });
 
   const listRef = React.useRef<HTMLElement>(null);
   const threadRef = React.useRef<HTMLElement>(null);
   const messageListRef = React.useRef<HTMLDivElement>(null);
 
-  const guideParam = paramValue(searchParams?.guide);
-  const creatorParam = paramValue(searchParams?.creator);
-  const packageParam = paramValue(searchParams?.package);
-  const postParam = paramValue(searchParams?.post);
+  const guideParam = paramValue(routeParams.guide);
+  const creatorParam = paramValue(routeParams.creator);
+  const packageParam = paramValue(routeParams.package);
+  const postParam = paramValue(routeParams.post);
 
   const resolved = React.useMemo<ResolvedContext | null>(() => {
     if (guideParam) {
@@ -338,6 +335,14 @@ export default function MessagesPage({ searchParams }: MessagesPageProps) {
     } catch {
       // Mantém as conversas de demonstração se o armazenamento estiver indisponível.
     }
+    // A vitrine estática não tem searchParams no servidor; lê a URL após a hidratação.
+    const search = new URLSearchParams(window.location.search);
+    setRouteParams({
+      guide: search.get("guide"),
+      creator: search.get("creator"),
+      package: search.get("package"),
+      post: search.get("post"),
+    });
     setHydrated(true);
   }, []);
 
