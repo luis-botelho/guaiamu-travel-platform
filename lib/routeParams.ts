@@ -32,6 +32,11 @@ export function siteUrl(): string {
   );
 }
 
+/** Mesmo subcaminho usado por next.config.mjs no build estático do Pages. */
+export function assetPath(path: string): string {
+  return `${process.env.STATIC_EXPORT === "1" ? "/guaiamu-travel-platform" : ""}${path}`;
+}
+
 /** Parâmetros de rota podem chegar codificados ou corrompidos; nunca lançar. */
 export function decodeRouteParam(value: string): string {
   try {

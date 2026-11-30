@@ -21,9 +21,8 @@ import { CREATORS, EXPERIENCES, GUIDES, PACKAGES, POSTS, getExperience, getGuide
 import { JsonLd, absoluteUrl, breadcrumbNode, guideNode, websiteNode } from "@/components/seo/JsonLd";
 import { PostCard as BlogPostCard } from "@/components/community/PostCard";
 import { cn, formatBRL, formatNumber } from "@/lib/utils";
-
-// A vitrine estática (GitHub Pages) não pode depender de searchParams no servidor.
-export const dynamic = process.env.STATIC_EXPORT === "1" ? "force-static" : "auto";
+import { Suspense } from "react";
+import { GuideTabs } from "@/components/guide/GuideTabs";
 
 type Tab = "experiencias" | "fotos" | "dicas" | "avaliacoes";
 
@@ -100,20 +99,9 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
   };
 }
 
-export default function GuidePage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams?: { tab?: string | string[] };
-}) {
+export default function GuidePage({ params }: { params: { id: string } }) {
   const guide = getGuide(params.id);
   if (!guide) notFound();
-
-  const requestedTab = Array.isArray(searchParams?.tab) ? searchParams?.tab[0] : searchParams?.tab;
-  const activeTab: Tab = TABS.some((item) => item.id === requestedTab)
-    ? (requestedTab as Tab)
-    : "experiencias";
 
   const featured = guide.id === "capitao-renan" ? getExperience("ilhas-paradisiacas") : undefined;
   const experiences = [
@@ -259,28 +247,19 @@ export default function GuidePage({
         </section>
       </div>
 
-      <div className="mt-5 flex gap-1 overflow-x-auto border-b border-coastal-line px-4 no-scrollbar" role="tablist" aria-label="Seções do guia">
-        {TABS.map((tab) => (
-          <Link
-            key={tab.id}
-            href={`/guide/${guide.id}?tab=${tab.id}`}
-            scroll={false}
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            className={cn(
-              "relative shrink-0 px-3 pb-3 font-display text-label-md font-bold transition-colors",
-              activeTab === tab.id ? "text-guaiamu-blue" : "text-deep-navy/65 hover:text-deep-navy/70",
-            )}
-          >
-            {tab.label}
-            {tab.id === "experiencias" ? ` (${experiences.length})` : null}
-            {activeTab === tab.id ? <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-guaiamu-blue" /> : null}
-          </Link>
-        ))}
-      </div>
+      <Suspense fallback={null}>
+        <GuideTabs
+          guideId={guide.id}
+          tabs={TABS.map((tab) => ({
+            id: tab.id,
+            label: tab.label,
+            ...(tab.id === "experiencias" ? { count: experiences.length } : {}),
+          }))}
+        />
+      </Suspense>
 
       <section className="px-4 pt-4" role="tabpanel">
-        {activeTab === "experiencias" ? (
+        <div data-guide-tab="experiencias">
           <div className="space-y-3">
             {experiences.map((experience) => (
               <article key={experience.id} className="overflow-hidden rounded-card bg-white shadow-card ring-1 ring-deep-navy/5">
@@ -332,9 +311,9 @@ export default function GuidePage({
               </article>
             ))}
           </div>
-        ) : null}
+        </div>
 
-        {activeTab === "fotos" ? (
+        <div data-guide-tab="fotos" hidden>
           <div>
             <div className="grid grid-cols-2 gap-2">
               {gallery.map((image, index) => (
@@ -352,9 +331,9 @@ export default function GuidePage({
               Ver fotos da expedição
             </Link>
           </div>
-        ) : null}
+        </div>
 
-        {activeTab === "dicas" ? (
+        <div data-guide-tab="dicas" hidden>
           <div className="space-y-3">
             {CAPTAIN_TIPS.map((tip) => (
               <article key={tip.title} className="rounded-card bg-white p-4 shadow-card ring-1 ring-deep-navy/5">
@@ -406,9 +385,9 @@ export default function GuidePage({
               </Link>
             ) : null}
           </div>
-        ) : null}
+        </div>
 
-        {activeTab === "avaliacoes" ? (
+        <div data-guide-tab="avaliacoes" hidden>
           <div className="space-y-3">
             <div className="flex items-center justify-between rounded-2xl bg-primary-soft p-3">
               <span className="flex items-center gap-2 font-display text-headline-sm font-extrabold text-deep-navy">
@@ -444,7 +423,7 @@ export default function GuidePage({
               Avaliações nesta vitrine são exemplos ilustrativos. Nenhuma reserva real foi concluída.
             </div>
           </div>
-        ) : null}
+        </div>
       </section>
     </div>
   );

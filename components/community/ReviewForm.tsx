@@ -5,6 +5,7 @@ import { Send, Star } from "lucide-react";
 import { useApp } from "@/app/providers";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
+import { IMG } from "@/lib/data";
 import type { Review, ReviewCriterion } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +57,7 @@ export function ReviewForm({
       targetId,
       targetType,
       author: "Você",
-      avatar: "/images/02-profile.jpg",
+      avatar: IMG.avatar,
       rating,
       criteria,
       text: text.trim(),
