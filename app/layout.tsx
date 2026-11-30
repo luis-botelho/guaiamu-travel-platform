@@ -7,7 +7,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { SideNav } from "@/components/layout/SideNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MascotWidget } from "@/components/layout/MascotWidget";
-import { siteUrl } from "@/lib/routeParams";
+import { assetPath, siteUrl } from "@/lib/routeParams";
 
 const siteTitle = "Guaiamu — Angra dos Reis & Ilha Grande";
 const siteDescription =
@@ -26,7 +26,8 @@ export const metadata: Metadata = {
   },
   description: siteDescription,
   applicationName: "Guaiamu",
-  manifest: "/manifest.json",
+  manifest: assetPath("/manifest.json"),
+  icons: { icon: assetPath("/images/01-guaiamu-crab-logo.jpg") },
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Guaiamu" },
   // Sem canonical global: cada rota deve declarar o próprio (evita herança para "/").
   openGraph: {
@@ -56,6 +57,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR">
+      <head>
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+        {process.env.STATIC_EXPORT === "1" ? (
+          // O Pages não permite headers customizados; frame-ancestors é ignorado em meta.
+          <meta
+            httpEquiv="Content-Security-Policy"
+            content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; worker-src 'self' blob:; base-uri 'self'; form-action 'self'"
+          />
+        ) : null}
+      </head>
       <body>
         <a
           href="#conteudo"

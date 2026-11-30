@@ -16,7 +16,9 @@ import type {
   TransportRoute,
 } from "@/lib/types";
 
-export const IMG = {
+import { assetPath } from "@/lib/routeParams";
+
+const RAW_IMG = {
   logo: "/images/01-guaiamu-crab-logo.jpg",
   avatar: "/images/02-profile.jpg",
   mascot: "/images/13-guaiamu-companheiro-de-viagem.jpg",
@@ -63,6 +65,11 @@ export const IMG = {
   caipirinha: "/images/61-two-fresh-passionfruit-and-lime-caipirinhas-with.jpg",
   hiddenCove: "/images/62-secluded-hidden-beach-cove-with-pristine-turquoise.jpg",
 } as const;
+
+/** Imagens cruas precisam do subcaminho no build estático (o Next só reescreve <Link>). */
+export const IMG: { readonly [K in keyof typeof RAW_IMG]: string } = Object.fromEntries(
+  Object.entries(RAW_IMG).map(([key, path]) => [key, assetPath(path)]),
+) as { readonly [K in keyof typeof RAW_IMG]: string };
 
 export const CATEGORIES: Array<{ id: Category; label: string; icon: string }> = [
   { id: "lanchas", label: "Lanchas", icon: "sailing" },
