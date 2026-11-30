@@ -84,7 +84,7 @@ export function PostCard({
           >
             <Heart className="h-4 w-4" fill={liked ? "currentColor" : "none"} />
           </button>
-          <Link href={`/post/${encodeURIComponent(post.id)}`} aria-label="Ler publicação" className="flex h-11 w-11 items-center justify-center rounded-full text-guaiamu-blue transition hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-guaiamu-blue">
+          <Link href={`/post/${encodeURIComponent(post.id)}`} aria-label={`Ler ${post.title}`} className="flex h-11 w-11 items-center justify-center rounded-full text-guaiamu-blue transition hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-guaiamu-blue">
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

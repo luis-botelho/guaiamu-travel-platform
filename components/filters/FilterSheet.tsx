@@ -88,7 +88,7 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
                 onClick={() => setFilters((current) => ({ ...current, feetRange: option.value }))}
                 className={cn(
                   "rounded-xl border p-3 text-left transition active:scale-[0.98]",
-                  active ? "border-guaiamu-blue bg-primary-soft" : "border-coastal-line bg-white",
+                  active ? "border-guaiamu-blue bg-primary-soft" : "border-outline bg-white",
                 )}
               >
                 <span className="block text-label-lg font-bold text-deep-navy">{option.label}</span>
@@ -107,7 +107,7 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
               type="button"
               aria-pressed={filters.engine === option.value}
               onClick={() => setFilters((current) => ({ ...current, engine: option.value }))}
-              className={cn("guaiamu-chip border", filters.engine === option.value ? "border-guaiamu-blue bg-guaiamu-blue text-white" : "border-coastal-line bg-white text-deep-navy/70")}
+              className={cn("guaiamu-chip border", filters.engine === option.value ? "border-guaiamu-blue bg-guaiamu-blue text-white" : "border-outline bg-white text-deep-navy/70")}
             >
               {option.label}
             </button>
@@ -125,7 +125,7 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
               onClick={() => setFilters((current) => ({ ...current, departure: option.value }))}
               className={cn(
                 "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition",
-                filters.departure === option.value ? "border-guaiamu-blue bg-primary-soft" : "border-coastal-line bg-white",
+                filters.departure === option.value ? "border-guaiamu-blue bg-primary-soft" : "border-outline bg-white",
               )}
             >
               <span className={cn("flex h-5 w-5 items-center justify-center rounded-full border", filters.departure === option.value ? "border-guaiamu-blue bg-guaiamu-blue text-white" : "border-deep-navy/25")}>
@@ -175,7 +175,7 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
                 onClick={() => toggleAmenity(amenity)}
                 className={cn(
                   "guaiamu-chip border text-label-sm",
-                  active ? "border-mangrove-green bg-secondary-container text-on-secondary-container" : "border-coastal-line bg-white text-deep-navy/70",
+                  active ? "border-mangrove-green bg-secondary-container text-on-secondary-container" : "border-outline bg-white text-deep-navy/70",
                 )}
               >
                 {active ? <Check className="h-3 w-3" /> : null}

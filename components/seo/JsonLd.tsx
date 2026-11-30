@@ -6,7 +6,10 @@ export const SITE_URL = siteUrl();
 
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path;
-  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  // IMG já traz o basePath no build estático; SITE_URL também. Evita duplicar.
+  const basePath = process.env.STATIC_EXPORT === "1" ? "/guaiamu-travel-platform" : "";
+  const relative = basePath && path.startsWith(`${basePath}/`) ? path.slice(basePath.length) : path;
+  return `${SITE_URL}${relative.startsWith("/") ? relative : `/${relative}`}`;
 }
 
 /**
