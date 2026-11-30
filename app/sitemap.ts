@@ -13,7 +13,8 @@ function entry(
   changeFrequency: SitemapEntry["changeFrequency"],
   priority: number,
 ): SitemapEntry {
-  return { url: `${siteUrl()}${path}`, lastModified, changeFrequency, priority };
+  const suffix = process.env.STATIC_EXPORT === "1" && path !== "/" ? "/" : "";
+  return { url: `${siteUrl()}${path}${suffix}`, lastModified, changeFrequency, priority };
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

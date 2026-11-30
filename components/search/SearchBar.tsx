@@ -109,7 +109,7 @@ export function SearchBar({
             router.push(query.trim() ? `/search?q=${encodeURIComponent(query.trim())}` : "/search");
           }}
           role="search"
-          className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full border border-coastal-line bg-white px-4 shadow-sm focus-within:border-guaiamu-blue focus-within:ring-2 focus-within:ring-guaiamu-blue/10"
+          className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full border border-outline bg-white px-4 shadow-sm focus-within:border-guaiamu-blue focus-within:ring-2 focus-within:ring-guaiamu-blue/10"
         >
           <Search className="h-[18px] w-[18px] shrink-0 text-guaiamu-blue" aria-hidden="true" />
           <input

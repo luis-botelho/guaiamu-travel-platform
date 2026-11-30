@@ -185,7 +185,7 @@ export function InteractiveMap({
   return (
     <div className={cn("relative h-full w-full overflow-hidden bg-[#c9e7ef]", className)}>
       {token ? (
-        <div ref={containerRef} className="absolute inset-0" aria-label="Mapa interativo Mapbox" />
+        <div ref={containerRef} role="group" className="absolute inset-0" aria-label="Mapa interativo Mapbox" />
       ) : (
         <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#d7f3fa] via-[#9bd8e8] to-[#63bcd7]">
           <div

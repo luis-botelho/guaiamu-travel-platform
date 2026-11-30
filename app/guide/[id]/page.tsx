@@ -21,7 +21,6 @@ import { CREATORS, EXPERIENCES, GUIDES, PACKAGES, POSTS, getExperience, getGuide
 import { JsonLd, absoluteUrl, breadcrumbNode, guideNode, websiteNode } from "@/components/seo/JsonLd";
 import { PostCard as BlogPostCard } from "@/components/community/PostCard";
 import { cn, formatBRL, formatNumber } from "@/lib/utils";
-import { Suspense } from "react";
 import { GuideTabs } from "@/components/guide/GuideTabs";
 
 type Tab = "experiencias" | "fotos" | "dicas" | "avaliacoes";
@@ -247,18 +246,16 @@ export default function GuidePage({ params }: { params: { id: string } }) {
         </section>
       </div>
 
-      <Suspense fallback={null}>
-        <GuideTabs
-          guideId={guide.id}
-          tabs={TABS.map((tab) => ({
-            id: tab.id,
-            label: tab.label,
-            ...(tab.id === "experiencias" ? { count: experiences.length } : {}),
-          }))}
-        />
-      </Suspense>
+      <GuideTabs
+        guideId={guide.id}
+        tabs={TABS.map((tab) => ({
+          id: tab.id,
+          label: tab.label,
+          ...(tab.id === "experiencias" ? { count: experiences.length } : {}),
+        }))}
+      />
 
-      <section className="px-4 pt-4" role="tabpanel">
+      <section className="px-4 pt-4">
         <div data-guide-tab="experiencias">
           <div className="space-y-3">
             {experiences.map((experience) => (

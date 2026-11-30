@@ -13,7 +13,7 @@ export function Stars({
   className?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-0.5", className)} aria-label={`Nota ${value.toFixed(1)} de 5`}>
+    <span role="img" className={cn("inline-flex items-center gap-0.5", className)} aria-label={`Nota ${value.toFixed(1)} de 5`}>
       {[1, 2, 3, 4, 5].map((star) => (
         <Star
           key={star}
