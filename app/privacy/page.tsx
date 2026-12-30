@@ -28,14 +28,14 @@ const SECTIONS = [
     title: "Dados que ficam no seu dispositivo",
     paragraphs: [
       "Preferências de navegação (favoritos, roteiro, filtros, curtidas, seguidos, sacola, posts, avaliações, pacotes, mensagens e camada do mapa) são guardadas em localStorage para que a demonstração continue funcional entre recarregamentos. As mensagens desta prévia ficam apenas no seu navegador e não são entregues a outras pessoas.",
-      "No fluxo Parceiro Guaiamu, somente o nome que você digita, o protocolo, o horário do registro e as duas opções de consentimento ficam em sessionStorage. Esse espaço é apagado quando a aba do navegador é fechada.",
+      "No fluxo Parceiro Guaiamu, somente o protocolo, o horário do registro e as duas opções de consentimento ficam em sessionStorage. Esse espaço é apagado quando a aba do navegador é fechada.",
     ],
   },
   {
     icon: FileText,
     title: "Dados digitados no formulário",
     paragraphs: [
-      "Nome, e-mail, telefone, razão social, CPF/CNPJ e arquivos selecionados são usados apenas para validação em memória nesta página. E-mail, telefone, documento e anexos não são gravados nem transmitidos.",
+      "Nome, e-mail, telefone, razão social, CPF/CNPJ e arquivos selecionados são usados apenas para validação em memória nesta página. Nome, e-mail, telefone, documento e anexos não são gravados nem transmitidos. Use apenas dados e arquivos fictícios.",
       "Nenhum arquivo é carregado. Selecionar um documento apenas mostra o nome do arquivo na tela; não há upload, varredura, homologação ou encaminhamento.",
     ],
   },

@@ -143,7 +143,7 @@ Sem essas variáveis, a aplicação continua usando `lib/data.ts`. `guaiamu_sche
 
 Publique somente a aplicação. **Nunca** comite:
 
-- `.ai/`, `.opencode/` e `AGENTS.md`;
+- `.ai/`, `.opencode/`, `CLAUDE.md` local e checkpoints pessoais; o `AGENTS.md` raiz é a exceção: instruções canônicas públicas do projeto;
 - `.env*` (inclusive `.env.local`), tokens, chaves e credenciais;
 - prompts, entrevistas e anotações de agentes;
 - referências de design locais (`studio/`, `v0/`, `bloco.txt`) e `guaiamu_schema.sql`.
@@ -167,3 +167,5 @@ docs/MVP.md             escopo, limites e critérios de aceite do MVP
 ## Documentação
 
 - [MVP — escopo, demonstração e critérios de aceite](docs/MVP.md)
+- [Comece aqui — continuidade e qualidade](docs/COMECE-AQUI.md)
+- [Plano de integração Caminhos](docs/INTEGRACAO-CAMINHOS.md)

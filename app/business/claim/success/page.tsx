@@ -21,7 +21,6 @@ const STORAGE_KEY = "guaiamu.claim.preview";
 type PreviewRecord = {
   protocol: string;
   registeredAt: string;
-  holderName: string;
   contactConsent: boolean;
   newsConsent: boolean;
 };
@@ -53,50 +52,25 @@ const STEPS = [
   },
 ];
 
-function createProtocol(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const randomSource =
-    typeof window !== "undefined" && window.crypto?.getRandomValues
-      ? window.crypto.getRandomValues(new Uint32Array(1))[0]
-      : Math.floor(Math.random() * 10000);
-  return `GUA-${year}${month}${day}-${String(randomSource % 10000).padStart(4, "0")}`;
-}
-
-function readPreview(): PreviewRecord {
-  const now = new Date();
-  let stored: Partial<PreviewRecord> | null = null;
+function readPreview(): PreviewRecord | null {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (raw) stored = JSON.parse(raw) as Partial<PreviewRecord>;
+    const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null") as Partial<PreviewRecord> | null;
+    if (!stored || typeof stored.protocol !== "string" || !/^GUA-\d{8}-\d{4}$/.test(stored.protocol) ||
+        typeof stored.registeredAt !== "string" || Number.isNaN(new Date(stored.registeredAt).getTime())) {
+      return null;
+    }
+    // Normaliza o formato antigo e elimina qualquer nome que tenha sido persistido anteriormente.
+    const record: PreviewRecord = {
+      protocol: stored.protocol,
+      registeredAt: stored.registeredAt,
+      contactConsent: stored.contactConsent === true,
+      newsConsent: stored.newsConsent === true,
+    };
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(record)); } catch { /* leitura já concluída */ }
+    return record;
   } catch {
-    stored = null;
+    return null;
   }
-
-  const storedProtocol = stored?.protocol;
-  const storedDate = stored?.registeredAt;
-
-  const record: PreviewRecord = {
-    protocol:
-      typeof storedProtocol === "string" && /^GUA-\d{8}-\d{4}$/.test(storedProtocol)
-        ? storedProtocol
-        : createProtocol(now),
-    registeredAt:
-      typeof storedDate === "string" && !Number.isNaN(new Date(storedDate).getTime())
-        ? storedDate
-        : now.toISOString(),
-    holderName: typeof stored?.holderName === "string" ? stored.holderName.trim() : "",
-    contactConsent: Boolean(stored?.contactConsent),
-    newsConsent: Boolean(stored?.newsConsent),
-  };
-
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(record));
-  } catch {
-    // Mantém o protocolo em memória se o navegador bloquear sessionStorage.
-  }
-  return record;
 }
 
 function formatRegisteredAt(iso: string) {
@@ -108,11 +82,20 @@ function formatRegisteredAt(iso: string) {
 }
 
 export default function ClaimSuccessPage() {
-  const [preview, setPreview] = React.useState<PreviewRecord | null>(null);
+  const [preview, setPreview] = React.useState<PreviewRecord | null | undefined>(undefined);
 
   React.useEffect(() => {
     setPreview(readPreview());
   }, []);
+
+  if (preview === undefined) return <p role="status" className="p-4">Verificando a prévia neste navegador...</p>;
+  if (preview === null) return (
+    <section className="mx-4 mt-6 rounded-card bg-white p-4 shadow-card">
+      <h1 className="font-display text-headline-sm font-bold">Nenhuma prévia registrada</h1>
+      <p className="mt-2 text-body-sm">Nenhum protocolo foi encontrado nesta sessão. Preencha o formulário com dados fictícios para iniciar uma demonstração local.</p>
+      <Link href="/business/claim" className="guaiamu-primary mt-4 w-full">Iniciar demonstração</Link>
+    </section>
+  );
 
   return (
     <div className="animate-fade-up pb-6">
@@ -160,9 +143,9 @@ export default function ClaimSuccessPage() {
               <div>
                 <span className="block text-label-sm text-deep-navy/65">Titular</span>
                 <span className="font-display text-label-lg font-bold text-deep-navy">
-                  {preview?.holderName || "Informado no formulário"}
+                  Dados não armazenados
                 </span>
-                <span className="block text-label-sm text-deep-navy/65"> Não armazenamos e-mail, telefone ou documentos.</span>
+                <span className="block text-label-sm text-deep-navy/65"> Não armazenamos nome, e-mail, telefone ou documentos.</span>
               </div>
             </div>
             <div className="flex items-center gap-3">
