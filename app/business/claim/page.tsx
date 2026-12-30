@@ -127,14 +127,14 @@ export default function ClaimPage() {
     const record = {
       protocol: createProtocol(now),
       registeredAt: now.toISOString(),
-      holderName: form.name.trim(),
-      consentContact,
-      consentNews,
+      contactConsent: consentContact,
+      newsConsent: consentNews,
     };
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(record));
     } catch {
-      // A prévia continua funcionando mesmo se o navegador bloquear sessionStorage.
+      showToast("O navegador bloqueou o armazenamento local. Nenhuma prévia foi registrada.");
+      return;
     }
     showToast("Prévia registrada no seu navegador. Nada foi enviado.");
     router.push("/business/claim/success");
@@ -175,7 +175,7 @@ export default function ClaimPage() {
           <div className="p-4">
             <h2 className="font-display text-headline-sm font-bold text-deep-navy">Perfil selecionado nesta prévia</h2>
             <p className="mt-1 text-body-sm leading-snug text-deep-navy/65">
-              Nenhum dado de terceiro vem preenchido. Preencha abaixo apenas as suas informações.
+              Use somente dados e arquivos fictícios para testar este formulário.
             </p>
             <div className="mt-3 border-t border-coastal-line pt-3">
               <span className="block font-display text-label-sm font-bold uppercase tracking-wide text-deep-navy/65">
@@ -217,8 +217,7 @@ export default function ClaimPage() {
               <h2 className="font-display text-headline-sm font-bold text-deep-navy">Dados do Titular</h2>
             </div>
             <p className="mt-2 text-body-sm text-deep-navy/65">
-              O formulário começa vazio. E-mail, telefone e documentos são usados apenas para validar nesta página e não
-              são gravados.
+              Use dados fictícios. Nome, e-mail, telefone e documentos são usados apenas para validar nesta página e não são gravados.
             </p>
             <div className="mt-4 space-y-3">
               <Input
