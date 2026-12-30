@@ -16,4 +16,4 @@ npm run start
 # outro terminal: npm run smoke
 ```
 
-O script lint já existe, mas o repositório não contém configuração ESLint nem dependências ESLint declaradas. Não aceitar prompt interativo nem instalar sem escopo. CI atualmente cobre typecheck, build e smoke HTTP; navegador é uma etapa diferente. Para GitHub Pages, verificar build estático seguindo workflow (sem publicar).
+O script lint já existe, mas o repositório não contém configuração ESLint nem dependências ESLint declaradas. Não aceitar prompt interativo nem instalar sem escopo. CI atualmente cobre typecheck, build e smoke HTTP; navegador é uma etapa diferente. CI também valida o build estático seguindo o workflow de GitHub Pages, sem publicar.

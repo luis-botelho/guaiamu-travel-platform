@@ -45,7 +45,7 @@ Exemplo de saída resumida:
 ```text
 Smoke Guaiamu — base http://localhost:3000/ — timeout 10000ms
 ...
-Resumo: 16/16 rotas públicas com 200; 0 falha(s); 1 aviso(s).
+Resumo: 20/20 rotas públicas com 200; 0 falha(s); 1 aviso(s).
 Smoke: PASSOU
 ```
 

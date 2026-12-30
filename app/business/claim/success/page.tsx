@@ -54,7 +54,7 @@ const STEPS = [
 
 function readPreview(): PreviewRecord | null {
   try {
-    const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null") as Partial<PreviewRecord> | null;
+    const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null") as (Partial<PreviewRecord> & { consentContact?: boolean; consentNews?: boolean }) | null;
     if (!stored || typeof stored.protocol !== "string" || !/^GUA-\d{8}-\d{4}$/.test(stored.protocol) ||
         typeof stored.registeredAt !== "string" || Number.isNaN(new Date(stored.registeredAt).getTime())) {
       return null;
@@ -63,8 +63,8 @@ function readPreview(): PreviewRecord | null {
     const record: PreviewRecord = {
       protocol: stored.protocol,
       registeredAt: stored.registeredAt,
-      contactConsent: stored.contactConsent === true,
-      newsConsent: stored.newsConsent === true,
+      contactConsent: (stored.contactConsent ?? stored.consentContact) === true,
+      newsConsent: (stored.newsConsent ?? stored.consentNews) === true,
     };
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(record)); } catch { /* leitura já concluída */ }
     return record;
