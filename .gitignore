@@ -23,3 +23,7 @@ download.jpg/
 .ai/
 .opencode/
 CLAUDE.md
+
+# Relatórios de testes locais
+playwright-report/
+test-results/

@@ -51,4 +51,8 @@ Smoke: PASSOU
 
 ### Escopo
 
-Este é um smoke de disponibilidade, higiene de configuração e SEO, não uma suíte E2E de navegador. Ele não cobre interações (cliques, formulários, hidratação); essas devem ser coberturas futuras com Playwright, arquitetadas com fixtures de dados próprias e esperas baseadas em condições, nunca em espera fixa.
+Este é um smoke de disponibilidade, higiene de configuração e SEO, não uma suíte E2E de navegador. Ele não cobre interações (cliques, formulários, hidratação); os fluxos de reivindicação são cobertos separadamente com Playwright.
+
+## E2E de navegador (Chromium desktop e mobile)
+
+Execute após npm run build: npm run test:e2e. Instale o navegador com npx playwright install chromium (CI usa --with-deps). O servidor local usa porta 3100 e as integrações externas ficam desativadas. Dados fictícios apenas. Cinco cenários por projeto: URL direta sem prévia, submissão e recarga preservando protocolo/consentimentos sem PII, migração legada, armazenamento bloqueado, formulário inválido sem navegação. Não constitui certificação de Safari/iOS real nem de todos os fluxos.

@@ -105,13 +105,17 @@ npm run lint       # lint do Next.js
 npm run build      # build de produção (Next.js)
 npm run start      # servidor de produção após o build
 npm run smoke      # smoke HTTP bloqueante contra uma instância já em execução
+npm run test:e2e   # Playwright desktop/mobile, após build
 ```
 
 Validação recomendada antes de publicar qualquer mudança:
 
 ```bash
+npm run lint
 npm run typecheck
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
 ### Smoke test

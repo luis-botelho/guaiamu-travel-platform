@@ -16,4 +16,4 @@ npm run start
 # outro terminal: npm run smoke
 ```
 
-O script lint já existe, mas o repositório não contém configuração ESLint nem dependências ESLint declaradas. Não aceitar prompt interativo nem instalar sem escopo. CI atualmente cobre typecheck, build e smoke HTTP; navegador é uma etapa diferente. CI também valida o build estático seguindo o workflow de GitHub Pages, sem publicar.
+Lint standalone usa ESLint 8.57.1 e eslint-config-next 14.2.35, compatíveis com o Next.js 14. CI cobre lint, typecheck, build, smoke HTTP e Playwright desktop/mobile em Chromium. Execute npm run test:e2e depois do build e com Chromium Playwright instalado. CI também valida o build estático seguindo o workflow de GitHub Pages, sem publicar.
