@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { absoluteUrl } from "@/components/seo/JsonLd";
 import { ArrowRight, Database, FileText, Info, Lock, ShieldCheck, Trash2, Users } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Privacidade",
+  alternates: { canonical: absoluteUrl("/privacy") },
   description:
     "Como o Guaiamu trata dados nesta prévia: o que fica no navegador, quando serviços externos podem ser acessados e quais são seus direitos.",
   openGraph: {

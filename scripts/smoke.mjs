@@ -158,7 +158,7 @@ function checkCanonical(path, body) {
   }
 
   if (hrefs.length === 0) {
-    warn(`${path} — canonical ausente apesar de URL pública configurada`);
+    if (!PRIVATE_UI_ROUTES.includes(path)) fail(`${path} — canonical ausente apesar de URL pública configurada`);
     return;
   }
   if (hrefs.some((href) => /localhost/i.test(href))) {
