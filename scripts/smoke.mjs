@@ -24,6 +24,10 @@ const PUBLIC_ROUTES = [
   "/profile",
   "/messages",
   "/business/claim",
+  "/business/claim/success",
+  "/business/dashboard",
+  "/privacy",
+  "/terms",
   "/guide/capitao-renan",
   "/post/lagoa-azul-antes-das-onze",
   "/business/rest-canto-caiçara",
@@ -32,7 +36,7 @@ const PUBLIC_ROUTES = [
 ];
 
 const SEO_ROUTES = ["/robots.txt", "/sitemap.xml"];
-const PRIVATE_UI_ROUTES = ["/profile", "/messages"];
+const PRIVATE_UI_ROUTES = ["/profile", "/messages", "/business/claim", "/business/claim/success", "/business/dashboard", "/search", "/feed", "/itinerary"];
 
 // Apenas nomes de configuração: nunca lemos nem imprimimos valores de chaves.
 const LEAK_PATTERNS = [
@@ -154,7 +158,7 @@ function checkCanonical(path, body) {
   }
 
   if (hrefs.length === 0) {
-    warn(`${path} — canonical ausente apesar de URL pública configurada`);
+    if (!PRIVATE_UI_ROUTES.includes(path)) fail(`${path} — canonical ausente apesar de URL pública configurada`);
     return;
   }
   if (hrefs.some((href) => /localhost/i.test(href))) {

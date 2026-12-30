@@ -19,8 +19,11 @@ download.jpg/
 */code.html
 */screen.png
 
-# Instruções e memória de agentes — uso local, nunca versionar
+# Memória e configuração local de agentes — nunca versionar
 .ai/
 .opencode/
-AGENTS.md
 CLAUDE.md
+
+# Relatórios de testes locais
+playwright-report/
+test-results/

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { absoluteUrl } from "@/components/seo/JsonLd";
 import { ArrowRight, FileText, Info, Scale, ShieldCheck, Sparkles, Users } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Termos de uso",
+  alternates: { canonical: absoluteUrl("/terms") },
   description:
     "Termos da prévia do Guaiamu: demonstração sem reservas reais, sem pagamentos e com conteúdo de exemplo.",
   openGraph: {

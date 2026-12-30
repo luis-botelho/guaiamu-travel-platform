@@ -55,7 +55,7 @@ export function useOverlayA11y({
 }) {
   const titleId = React.useId();
   const onCloseRef = React.useRef(onClose);
-  onCloseRef.current = onClose;
+  React.useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
   React.useEffect(() => {
     if (!open) return;

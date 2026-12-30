@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { POSTS, getPost } from "@/lib/data";
 import { decodeRouteParam } from "@/lib/routeParams";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 export const alt = "História da comunidade Guaiamu";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -53,9 +53,10 @@ const footer: React.CSSProperties = {
   fontWeight: 700,
 };
 
-export default function Image({ params }: { params: { id: string } }) {
+export default async function Image({ params }: { params: Promise<{ id: string }> }) {
+  const { id: routeId } = await params;
   // Mesmo decode seguro da página: IDs locais podem chegar codificados.
-  const post = getPost(decodeRouteParam(params.id));
+  const post = getPost(decodeRouteParam(routeId));
 
   // Post publicado só no navegador não existe no servidor: card neutro, sem
   // emprestar título, autor, data ou imagem de outra história do catálogo.

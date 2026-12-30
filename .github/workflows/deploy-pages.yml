@@ -44,6 +44,8 @@ jobs:
           mkdir -p /tmp/guaiamu-og
           mv app/opengraph-image.tsx /tmp/guaiamu-og/root.tsx
           mv "app/post/[id]/opengraph-image.tsx" /tmp/guaiamu-og/post.tsx
+          mv app/api /tmp/guaiamu-og/api
+          mv proxy.ts /tmp/guaiamu-og/proxy.ts
 
       - name: Build estático
         run: npm run build

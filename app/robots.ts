@@ -24,6 +24,8 @@ const CITATION_CRAWLERS = [
   "CCBot",
 ];
 
+export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
   const base = siteUrl();
   return {

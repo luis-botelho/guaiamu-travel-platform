@@ -17,6 +17,8 @@ function entry(
   return { url: `${siteUrl()}${path}${suffix}`, lastModified, changeFrequency, priority };
 }
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     entry("/", SNAPSHOT, "daily", 1),

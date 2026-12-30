@@ -6,7 +6,7 @@ Guia náutico mobile-first para descobrir praias, passeios de lancha, guias loca
 
 ## O que este MVP entrega
 
-- Next.js 14 (App Router) + TypeScript + Tailwind CSS.
+- Next.js 16 (App Router) + TypeScript + Tailwind CSS.
 - Shell unificado: navegação inferior no celular e sidebar com rodapé editorial no desktop.
 - Mascote vetorial canônico com 10 poses, compartilhado pelas telas.
 - Busca, filtros náuticos, mapa ilustrado interativo e painéis de detalhe.
@@ -18,7 +18,7 @@ Guia náutico mobile-first para descobrir praias, passeios de lancha, guias loca
 
 ## Como rodar
 
-Pré-requisito: Node.js 18+ e npm.
+Pré-requisito: Node.js 20.9+ e npm.
 
 ```bash
 npm install
@@ -101,17 +101,21 @@ Não há backend obrigatório neste MVP. Configurar Supabase não transforma aut
 ```bash
 npm run dev        # servidor de desenvolvimento
 npm run typecheck  # checagem TypeScript (tsc --noEmit)
-npm run lint       # lint do Next.js
+npm run lint       # ESLint standalone
 npm run build      # build de produção (Next.js)
 npm run start      # servidor de produção após o build
 npm run smoke      # smoke HTTP bloqueante contra uma instância já em execução
+npm run test:e2e   # Playwright desktop/mobile, após build
 ```
 
 Validação recomendada antes de publicar qualquer mudança:
 
 ```bash
+npm run lint
 npm run typecheck
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
 ### Smoke test
@@ -143,7 +147,7 @@ Sem essas variáveis, a aplicação continua usando `lib/data.ts`. `guaiamu_sche
 
 Publique somente a aplicação. **Nunca** comite:
 
-- `.ai/`, `.opencode/` e `AGENTS.md`;
+- `.ai/`, `.opencode/`, `CLAUDE.md` local e checkpoints pessoais; o `AGENTS.md` raiz é a exceção: instruções canônicas públicas do projeto;
 - `.env*` (inclusive `.env.local`), tokens, chaves e credenciais;
 - prompts, entrevistas e anotações de agentes;
 - referências de design locais (`studio/`, `v0/`, `bloco.txt`) e `guaiamu_schema.sql`.
@@ -167,3 +171,5 @@ docs/MVP.md             escopo, limites e critérios de aceite do MVP
 ## Documentação
 
 - [MVP — escopo, demonstração e critérios de aceite](docs/MVP.md)
+- [Comece aqui — continuidade e qualidade](docs/COMECE-AQUI.md)
+- [Plano de integração Caminhos](docs/INTEGRACAO-CAMINHOS.md)

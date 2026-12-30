@@ -17,8 +17,9 @@ export function generateStaticParams() {
   return CREATORS.filter((creator) => creator.kind !== "guia").map((creator) => ({ id: creator.id }));
 }
 
-export function generateMetadata({ params }: { params: { id: string } }): Metadata {
-  const creator = getCreator(decodeId(params.id));
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id: routeId } = await params;
+  const creator = getCreator(decodeId(routeId));
   if (!creator || creator.kind === "guia") {
     return { title: "Perfil não encontrado", robots: { index: false, follow: false } };
   }
@@ -46,8 +47,9 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
   };
 }
 
-export default function BusinessPage({ params }: { params: { id: string } }) {
-  const creator = getCreator(decodeId(params.id));
+export default async function BusinessPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id: routeId } = await params;
+  const creator = getCreator(decodeId(routeId));
   if (!creator || creator.kind === "guia") notFound();
 
   const displayCreator = {

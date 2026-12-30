@@ -36,6 +36,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Runtime dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Lint
+        run: npm run lint
+
       - name: Typecheck
         run: npm run typecheck
 
@@ -68,3 +74,44 @@ jobs:
           fi
 
           BASE_URL=http://127.0.0.1:3000 npm run smoke
+
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E (desktop and mobile)
+        run: npm run test:e2e
+
+  static-export:
+    runs-on: ubuntu-latest
+    env:
+      STATIC_EXPORT: "1"
+      NEXT_PUBLIC_SITE_URL: "https://example.invalid/guaiamu-travel-platform"
+      NEXT_PUBLIC_SUPABASE_URL: ""
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
+      NEXT_PUBLIC_MAPBOX_TOKEN: ""
+      NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Prepare static OG assets
+        run: |
+          mkdir -p /tmp/guaiamu-og
+          mv app/opengraph-image.tsx /tmp/guaiamu-og/root.tsx
+          mv "app/post/[id]/opengraph-image.tsx" /tmp/guaiamu-og/post.tsx
+          mv app/api /tmp/guaiamu-og/api
+          mv proxy.ts /tmp/guaiamu-og/proxy.ts
+      - run: npm run build
+      - name: Check generated pages (no deployment)
+        run: |
+          test -f out/index.html
+          test -f out/map/index.html
+          test -f out/business/claim/success/index.html
+          test -f out/sitemap.xml
+          test -f out/robots.txt
+          for route in profile messages business/claim business/claim/success business/dashboard search feed itinerary; do
+            grep -q '<meta name="robots" content="noindex' "out/$route/index.html"
+          done

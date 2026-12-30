@@ -15,9 +15,10 @@ export function generateStaticParams() {
   return POSTS.map((post) => ({ id: post.id }));
 }
 
-export function generateMetadata({ params }: { params: { id: string } }): Metadata {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id: routeId } = await params;
   // O layout já aplica o sufixo "· Guaiamu"; não repetimos aqui.
-  const post = getPost(decodeId(params.id));
+  const post = getPost(decodeId(routeId));
   if (!post) return { title: "História da comunidade", robots: { index: false, follow: false } };
 
   const url = absoluteUrl(`/post/${encodeURIComponent(post.id)}`);
@@ -40,8 +41,9 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
   };
 }
 
-export default function PostPage({ params }: { params: { id: string } }) {
-  const id = decodeId(params.id);
+export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id: routeId } = await params;
+  const id = decodeId(routeId);
   // Posts locais só existem no navegador; o cliente verifica localStorage primeiro.
   const post = getPost(id);
   const url = post ? absoluteUrl(`/post/${encodeURIComponent(post.id)}`) : undefined;
