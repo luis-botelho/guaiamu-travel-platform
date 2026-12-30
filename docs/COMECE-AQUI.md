@@ -16,4 +16,4 @@ npm run start
 # outro terminal: npm run smoke
 ```
 
-Lint standalone usa ESLint 8.57.1 e eslint-config-next 14.2.35, compatíveis com o Next.js 14. CI cobre lint, typecheck, build, smoke HTTP e Playwright desktop/mobile em Chromium. Execute npm run test:e2e depois do build e com Chromium Playwright instalado. CI também valida o build estático seguindo o workflow de GitHub Pages, sem publicar.
+Lint standalone usa ESLint 9.39.5 e eslint-config-next 16.5.3, compatíveis com o Next.js 16. A regra set-state-in-effect continua em erro por padrão e em aviso explícito somente nos oito arquivos legados de sincronização listados na configuração; são dívida de migração, não certificados como sem avisos. CI cobre lint, typecheck, build, smoke HTTP e Playwright desktop/mobile em Chromium. Execute npm run test:e2e depois do build e com Chromium Playwright instalado. CI também valida o build estático seguindo o workflow de GitHub Pages, sem publicar.

@@ -14,8 +14,9 @@ export function generateStaticParams() {
   return EXPERIENCES.map((experience) => ({ id: experience.id }));
 }
 
-export function generateMetadata({ params }: { params: { id: string } }): Metadata {
-  const experience = getExperience(params.id);
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id: routeId } = await params;
+  const experience = getExperience(routeId);
   if (!experience) return { title: "Experiência não encontrada", robots: { index: false, follow: false } };
 
   const url = absoluteUrl(`/experience/${encodeURIComponent(experience.id)}`);
@@ -42,8 +43,9 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
   };
 }
 
-export default function ExperiencePage({ params }: { params: { id: string } }) {
-  const experience = getExperience(params.id);
+export default async function ExperiencePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id: routeId } = await params;
+  const experience = getExperience(routeId);
   if (!experience) notFound();
 
   const guide = getGuide(experience.guideId);

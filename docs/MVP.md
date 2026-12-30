@@ -37,7 +37,7 @@ A aplicação deve funcionar em dois modos:
 
 ### Base técnica
 
-- Next.js 14 (App Router), TypeScript, Tailwind CSS.
+- Next.js 16 (App Router), TypeScript, Tailwind CSS.
 - Mascote SVG canônico com 10 poses.
 - Dados curados em `lib/data.ts` e estado compartilhado em `app/providers.tsx`.
 - Schema versionado em `supabase/schema.sql`, com PostGIS e RLS.

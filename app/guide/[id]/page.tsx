@@ -71,8 +71,9 @@ export function generateStaticParams() {
   return GUIDES.map((guide) => ({ id: guide.id }));
 }
 
-export function generateMetadata({ params }: { params: { id: string } }): Metadata {
-  const guide = getGuide(params.id);
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id: routeId } = await params;
+  const guide = getGuide(routeId);
   if (!guide) return { title: "Guia não encontrado", robots: { index: false, follow: false } };
 
   const url = absoluteUrl(`/guide/${encodeURIComponent(guide.id)}`);
@@ -98,8 +99,9 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
   };
 }
 
-export default function GuidePage({ params }: { params: { id: string } }) {
-  const guide = getGuide(params.id);
+export default async function GuidePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id: routeId } = await params;
+  const guide = getGuide(routeId);
   if (!guide) notFound();
 
   const featured = guide.id === "capitao-renan" ? getExperience("ilhas-paradisiacas") : undefined;

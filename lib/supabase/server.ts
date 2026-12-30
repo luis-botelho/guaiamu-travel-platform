@@ -8,10 +8,10 @@ const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 type CookieToSet = { name: string; value: string; options: CookieOptionsWithName };
 
 /** Cliente Supabase para Server Components e Route Handlers. */
-export function createClient() {
+export async function createClient() {
   if (!url || !anonKey) return null;
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
   return createServerClient<Database>(url, anonKey, {
     cookies: {

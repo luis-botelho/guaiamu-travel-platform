@@ -36,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Runtime dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Lint
         run: npm run lint
 
@@ -99,6 +102,8 @@ jobs:
           mkdir -p /tmp/guaiamu-og
           mv app/opengraph-image.tsx /tmp/guaiamu-og/root.tsx
           mv "app/post/[id]/opengraph-image.tsx" /tmp/guaiamu-og/post.tsx
+          mv app/api /tmp/guaiamu-og/api
+          mv proxy.ts /tmp/guaiamu-og/proxy.ts
       - run: npm run build
       - name: Check generated pages (no deployment)
         run: |
@@ -107,3 +112,6 @@ jobs:
           test -f out/business/claim/success/index.html
           test -f out/sitemap.xml
           test -f out/robots.txt
+          for route in profile messages business/claim business/claim/success business/dashboard search feed itinerary; do
+            grep -q '<meta name="robots" content="noindex' "out/$route/index.html"
+          done
